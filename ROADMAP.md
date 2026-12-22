@@ -22,6 +22,8 @@ Milestone [0.5.0 — Developer learning and live demos](docs/milestones/0.5.0.md
 
 ## Follow-up after the 0.6 library release
 
+[Draft issue67](https://github.com/randal-cox/draft.inator/issues/67) reports light-only endnote/button defaults on dark pages. The unreleased correction adds preference-based dark defaults without overriding host colors. Focused dedicated-browser regression covers unchanged light colors, dark contrast, host inheritance across page/shadow DOM, narrow modal backdrops and arrow containment; it fails against the released stylesheet. Patch version/publication and draft adoption remain pending.
+
 Randal approved preparing 0.6 around the verified portable library on 22 December 2026. The following remain explicit follow-up work, without a new version commitment:
 
 - Live Zotero/KR acceptance: a deliberately authorized real-library search/select/insert/save/reload/offline/disconnect rehearsal in the intended host; keep credentials and private library content outside reports.

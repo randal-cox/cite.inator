@@ -1,3 +1,4 @@
+import {checkColorSchemes} from './color-scheme-browser.mjs';
 import {checkCompilerBundle} from './compiler-bundle-browser.mjs';
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
@@ -68,6 +69,7 @@ try {
   if (evidence) await mkdir(evidence, { recursive: true });
   browser = await chromium.launch({ executablePath, headless: true, args: ["--no-first-run"] });
   console.log(`Chrome ${browser.version()}`);
+  await checkColorSchemes(browser, evidence);
   const context = await browser.newContext({ permissions: ["clipboard-read", "clipboard-write"], viewport: { width: 1440, height: 960 }, reducedMotion: "reduce" });
   await context.addInitScript(() => {
     // Retain the pre-access presentation for the existing regression scenarios.

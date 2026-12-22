@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Give endnote back-links, icon buttons, panels, tags and unresolved citations readable dark-scheme defaults while preserving inherited host color overrides and existing light-mode colors. Published 0.6.0 archives are unchanged.
+
 ## 0.6.0 — 22 December 2026
 
 - Release the portable citation/import library, local bibliography workspace, selected-item Zotero/CSL adapters, CSL-JSON/BibTeX/RIS interchange, reviewed metadata refresh and source checks.
