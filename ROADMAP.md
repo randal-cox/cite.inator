@@ -12,13 +12,24 @@ On 21 November 2026 the maintainer separated stable editor integration from the 
 | [0.4.0](docs/milestones/0.4.0.md) | Reviewed import: PDF/paste/text/Markdown/native document adapters, recognition, reference parsing, review UI, revision-bound edits and measurement | Shared API/native extraction and review fixes implemented; headless host boundary agreed; Released 23 November 2026; final release files verified by draft (91 tests); technical sign-off complete |
 | [0.5.0](docs/milestones/0.5.0.md) | Comprehensive developer documentation, annotated/live demos, worked draft.inator integration and translation/i18n | Released 25 November 2026; adopter conditions met, final checks/deployment and all published downloads verified |
 | [0.5.1](docs/milestones/0.5.1.md) | One configured cite keyword, author-level reference details, adopter migration and learning-page polish | Released 25 November 2026; both approvals recorded, five published archives downloaded and verified |
-| [0.6.0](docs/milestones/0.6.0.md) | Zotero-first writer integration, interchange formats and source maintenance | Local bibliography workspace plus file import, reviewed refresh, source checks and bibliography exports; draft picker independently rehearsed; two host safety fixes independently verified; authenticated integration pending |
+| [0.6.0](docs/milestones/0.6.0.md) | Zotero-first writer integration, interchange formats and source maintenance | 0.6.0 library release candidate; preview.8 adopted by draft; final approval/publication pending. Live Zotero/KR host acceptance and quote support deferred |
 
 The current release is [0.5.1](https://github.com/randal-cox/cite.inator/releases/tag/v0.5.1), published 25 November 2026. The previous release is [0.5.0](https://github.com/randal-cox/cite.inator/releases/tag/v0.5.0), published 25 November 2026. Older 0.3.0 packages do not include import. The import branch keeps the work already built; its document-first review prototype is a 0.4.0 experiment. Version changes and publication follow the check-in/review procedure.
 
 Version 0.4.0 is released and its final files are verified by draft.inator with 91 passing tests. Its PR merge and remaining issue closure belong to draft. [The adopter receipt](docs/milestones/0.4.0.md#adopter-receipt) records exactly what was checked.
 
 Milestone [0.5.0 — Developer learning and live demos](docs/milestones/0.5.0.md) is complete: public examples/Guide, clean downloads, worked editor integration and UI translation. The [feature/example matrix](docs/learning-coverage.md) maps the delivered features. The 0.5.1 correction is released with its own [publication receipt](docs/milestones/0.5.1.md#publication-receipt). The next larger agreed milestone is [0.6.0](docs/milestones/0.6.0.md), bibliography-manager integration and source maintenance; its [Zotero plan](docs/plans/zotero-integration.md) has been critically reviewed; the maintainer endorsed its narrow preview, now under implementation and host integration. Stable 0.4.0 artifacts remain unchanged.
+
+## Follow-up after the 0.6 library release
+
+Randal approved preparing 0.6 around the verified portable library on 22 December 2026. The following remain explicit follow-up work, without a new version commitment:
+
+- Live Zotero/KR acceptance: a deliberately authorized real-library search/select/insert/save/reload/offline/disconnect rehearsal in the intended host; keep credentials and private library content outside reports.
+- Combined draft integration: verify the merged cue and Word/math/figure paths and coherent saved source, referenced records and media through Save/Cancel/Undo. Separate branch tests do not establish this.
+- Actual Zotero application import: open the exported CSL-JSON/BibTeX/RIS files in Zotero and compare identity, edition, names and formatting. Existing serializer tests remain bounded library evidence.
+- Quote support: agree occurrence notation, visibility and privacy/storage rules before implementation.
+
+These deferrals preserve the implemented adapters, reconciliation, interchange, reviewed refresh and source checks in 0.6. Native Safari, VoiceOver and physical-device coverage remain unverified. See [the current acceptance record](docs/milestones/0.6.0.md#final-06-library-release-candidate).
 
 ## Completed milestone 0.2.0 — Article tooling
 

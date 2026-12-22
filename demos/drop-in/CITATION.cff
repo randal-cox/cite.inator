@@ -6,7 +6,7 @@ authors:
   - family-names: Cox
     given-names: Randal
     orcid: "https://orcid.org/0009-0002-3427-7190"
-version: 0.6.0-preview.8
-date-released: "2026-11-26"
+version: 0.6.0
+date-released: "2026-12-22"
 repository-code: "https://github.com/randal-cox/cite.inator"
 license: MIT

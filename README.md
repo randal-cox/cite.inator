@@ -16,7 +16,7 @@ The optional `cue:` is a generated work label for editors; tools may replace it.
 
 **Release 0.5.1 — Author notation and learning tools.** [Release and downloads](https://github.com/randal-cox/cite.inator/releases/tag/v0.5.1) · [Guide](https://randal-cox.github.io/cite.inator/guide.html). Includes 22 editable examples, copied-file/npm/offline starters, a worked draft.inator editor integration, UI language configuration and the established compiler/import/reader tools.
 
-**0.6 preview:** A local Bibliography review workspace is included in the learning/offline build. [File import, reviewed refresh and source checks](docs/library-maintenance.md) are available in an optional library module. Selected Zotero/CSL metadata and document-only CSL-JSON, BibTeX and RIS downloads are available on the development branch. [API and limitations](docs/zotero.md). Final 0.6 is not released.
+**0.6 release candidate:** A local Bibliography review workspace, [file import, reviewed refresh and source checks](docs/library-maintenance.md), selected Zotero/CSL metadata adapters, and CSL-JSON/BibTeX/RIS exports are implemented. [Zotero API and limitations](docs/zotero.md). Live Zotero account connection and editor persistence belong to the host; authenticated Zotero/KR acceptance and quote support remain follow-up work. Final 0.6 publication is pending.
 
 **Article tooling, introduced in 0.2.0.** Editor notes, a site-wide bibliography and tag filters are included. See [the milestone record](docs/milestones/0.2.0.md) and [GitHub releases](https://github.com/randal-cox/cite.inator/releases).
 

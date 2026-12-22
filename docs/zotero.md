@@ -1,4 +1,4 @@
-# Zotero metadata handoff — 0.6 preview
+# Zotero metadata handoff — 0.6
 
 This developer API converts a selected Zotero item into an offline bibliographic record. It does not connect an account, search a library, save an article or update Zotero. Draft owns those connection and editor interactions. Authors continue to write ordinary cite notation; they do not maintain reference JSON.
 

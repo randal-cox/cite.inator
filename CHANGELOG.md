@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0 — Release candidate
+
+- Prepare the portable citation/import library, local bibliography workspace, selected-item Zotero/CSL adapters, CSL-JSON/BibTeX/RIS interchange, reviewed metadata refresh and source checks for stable release.
+- Include the cue/comment/multiline notation, composed-import protection and learning-site improvements verified through preview.8. Migrate former `note:` fields before upgrading; see [source-note migration](docs/article-tools.md#migrate-source-notes-to-cues).
+- Live authenticated Zotero/KR integration, combined-host Save/Cancel/Undo acceptance, actual Zotero application import and quote support remain follow-up work. No automatic Zotero writes or library synchronization is provided.
+- Final candidate acceptance and publication remain pending. Preview history below records the implementation changes.
+
 ## 0.6.0-preview.8 — In development
 
 - Protect completed narrative citation spans from crossing opaque regions; keep classifier and preview placeholder allocation consistent in host decision order.
