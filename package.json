@@ -1,6 +1,6 @@
 {
   "name": "cite-inator",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Portable citations, endnotes, and source inspection",
   "type": "module",
   "license": "MIT",

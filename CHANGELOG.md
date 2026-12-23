@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.6.1 — Release preparation
 
 - Give endnote back-links, icon buttons, panels, tags and unresolved citations readable dark-scheme defaults while preserving inherited host color overrides and existing light-mode colors. Published 0.6.0 archives are unchanged.
 

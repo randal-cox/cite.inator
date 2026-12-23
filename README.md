@@ -16,6 +16,8 @@ The optional `cue:` is a generated work label for editors; tools may replace it.
 
 **Release 0.6.0 — Bibliography tools and reviewed imports.** [Release and downloads](https://github.com/randal-cox/cite.inator/releases/tag/v0.6.0). Includes the local bibliography workspace, selected Zotero/CSL adapters, CSL-JSON/BibTeX/RIS interchange, reviewed metadata refresh, source checks and the established compiler/import/reader tools.
 
+**0.6.1 patch preparation:** Dark-scheme defaults for endnote buttons, the inspector, tags and unresolved citations, preserving host color overrides and light-mode colors. [Patch record](docs/milestones/0.6.1.md).
+
 **Bibliography tools:** A local Bibliography review workspace, [file import, reviewed refresh and source checks](docs/library-maintenance.md), selected Zotero/CSL metadata adapters, and CSL-JSON/BibTeX/RIS exports are implemented. [Zotero API and limitations](docs/zotero.md). Live Zotero account connection and editor persistence belong to the host; authenticated Zotero/KR acceptance and quote support remain follow-up work.
 
 **Article tooling, introduced in 0.2.0.** Editor notes, a site-wide bibliography and tag filters are included. See [the milestone record](docs/milestones/0.2.0.md) and [GitHub releases](https://github.com/randal-cox/cite.inator/releases).
