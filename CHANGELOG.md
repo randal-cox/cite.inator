@@ -1,8 +1,9 @@
 # Changelog
 
-## 0.6.1 — Release preparation
+## 0.6.1 — 23 December 2026
 
 - Give endnote back-links, icon buttons, panels, tags and unresolved citations readable dark-scheme defaults while preserving inherited host color overrides and existing light-mode colors. Published 0.6.0 archives are unchanged.
+- Published at `4e6aa4fb502ce01f06b5a906ad238eb38d3dc93e` after the full milestone check and independent review; all five archives and checksums downloaded and verified. Draft editor adoption follows publication.
 
 ## 0.6.0 — 22 December 2026
 
