@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Accept balanced quoted per-citation tag lists while retaining slug validation, duplicate-option rejection and source-preserving annotation.
+- Omit the endnote back-link separator when no access link or trailing inspect control precedes it. Back-link controls and their row layout are retained.
+
 ## 0.6.1 — 23 December 2026
 
 - Give endnote back-links, icon buttons, panels, tags and unresolved citations readable dark-scheme defaults while preserving inherited host color overrides and existing light-mode colors. Published 0.6.0 archives are unchanged.

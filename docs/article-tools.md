@@ -150,7 +150,7 @@ A description request is `{ "citation": "source-one", "cache": CACHE, "options":
 {cite source-one | cue:"Cox 1995" | tags:ritual-theory,consent-ethics}
 ```
 
-`tags:` is per cited item, like `cue:`. It contributes metadata without changing reader output or diagnostics by default; `annotateMarkers` retains it when refreshing notes. IDs follow the same syntax as record tags. Repeated IDs within one item count once. Invalid or duplicate `tags:` options make the marker malformed under the normal notation rules. List-directive `tags:` continues to mean build-time filtering, not a contribution.
+`tags:` is per cited item, like `cue:`. It contributes metadata without changing reader output or diagnostics by default; `annotateMarkers` retains it when refreshing notes. IDs follow the same syntax as record tags. Per-item comma-separated lists accept either `tags:a,b` or `tags:"a, b"`; quotes enclose the list, while each ID still follows the slug rules, so `tags:"a b"` is malformed. Repeated IDs within one item count once. Invalid or duplicate `tags:` options make the marker malformed under the normal notation rules. List-directive `tags:` continues to mean build-time filtering, not a contribution.
 
 ```js
 const result = collectMarkerTags([

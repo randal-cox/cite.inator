@@ -13,7 +13,7 @@ On 21 November 2026 the maintainer separated stable editor integration from the 
 | [0.5.0](docs/milestones/0.5.0.md) | Comprehensive developer documentation, annotated/live demos, worked draft.inator integration and translation/i18n | Released 25 November 2026; adopter conditions met, final checks/deployment and all published downloads verified |
 | [0.5.1](docs/milestones/0.5.1.md) | One configured cite keyword, author-level reference details, adopter migration and learning-page polish | Released 25 November 2026; both approvals recorded, five published archives downloaded and verified |
 | [0.6.0](docs/milestones/0.6.0.md) | Zotero-first writer integration, interchange formats and source maintenance | Released 22 December 2026 at bb6cad3 with both approvals; five archives/checksums verified. Live Zotero/KR host acceptance and quote support deferred |
-| [0.6.1](docs/milestones/0.6.1.md) | Dark-scheme citation controls | Released 23 December 2026 at 4e6aa4f; five archives/checksums verified; draft editor adoption pending |
+| [0.6.1](docs/milestones/0.6.1.md) | Dark-scheme citation controls | Released 23 December 2026 at 4e6aa4f; five archives/checksums verified; draft reports editor adoption complete |
 
 The current release is [0.6.1](https://github.com/randal-cox/cite.inator/releases/tag/v0.6.1), published 23 December 2026. The previous release is [0.6.0](https://github.com/randal-cox/cite.inator/releases/tag/v0.6.0), published 22 December 2026. Older 0.3.0 packages do not include import. Version changes and publication follow the check-in/review procedure. Public learning-site deployment remains separate; main was not advanced by these library publications.
 
@@ -23,9 +23,9 @@ Milestone [0.5.0 — Developer learning and live demos](docs/milestones/0.5.0.md
 
 ## Follow-up after the 0.6 library release
 
-[Draft70](https://github.com/randal-cox/draft.inator/issues/70) requests a decision on accepting quoted tag lists. Existing bare tag lists remain supported; this grammar change is separate from the0.6.1 dark-color patch.
+[Draft70](https://github.com/randal-cox/draft.inator/issues/70) quoted per-citation tag lists and [draft76](https://github.com/randal-cox/draft.inator/issues/76) orphan endnote separators are repaired in unreleased source. Bare/quoted lists share slug validation; separators require preceding access links or a trailing inspect control. Unit, CLI and browser regressions cover these paths. Publication and adopter verification remain pending.
 
-[Draft issue67](https://github.com/randal-cox/draft.inator/issues/67) reports light-only endnote/button defaults on dark pages. The 0.6.1 release adds preference-based dark defaults without overriding host colors. Focused dedicated-browser regression covers unchanged light colors, dark contrast, host inheritance across page/shadow DOM, narrow modal backdrops and arrow containment; it fails against the released stylesheet. The fix is released in [0.6.1](docs/milestones/0.6.1.md); draft editor adoption remains pending.
+[Draft issue67](https://github.com/randal-cox/draft.inator/issues/67) reports light-only endnote/button defaults on dark pages. The 0.6.1 release adds preference-based dark defaults without overriding host colors. Focused dedicated-browser regression covers unchanged light colors, dark contrast, host inheritance across page/shadow DOM, narrow modal backdrops and arrow containment; it fails against the released stylesheet. The fix is released in [0.6.1](docs/milestones/0.6.1.md); [Draft reported verified editor adoption](https://github.com/randal-cox/draft.inator/issues/67#issuecomment-8006748263); the two later repairs above require separate acceptance.
 
 Randal approved preparing 0.6 around the verified portable library on 22 December 2026. The following remain explicit follow-up work, without a new version commitment:
 

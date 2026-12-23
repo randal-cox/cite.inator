@@ -356,6 +356,8 @@ Editors can generate cues and collect per-mention tags:
 {cite doi:10.1371/journal.pmed.0020124 | cue:"Ioannidis 2005" | tags:methods,reliability}
 ```
 
+Per-mention tag lists may be bare (`tags:methods,reliability`) or quoted (`tags:"methods, reliability"`). Each tag remains a slug; spaces inside a tag are invalid.
+
 Import editor tools from `cite-inator/tools`, or copy `dist/citation-tools.mjs` from the same version for browser use; the minimal copied-file starter does not include this optional bundle. After installing the npm starter, find it at `node_modules/cite-inator/dist/citation-tools.mjs`.
 
 ```js

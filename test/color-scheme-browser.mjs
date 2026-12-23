@@ -12,10 +12,12 @@ function contrast(a,b){
 }
 
 export async function checkColorSchemes(browser,evidence){
-  const cache=makeCache([{id:'bell',type:'book',state:'resolved',title:'Synthetic reading',authors:[{family:'Bell'}],issued:[1992],tags:['reading']}]);
-  const result=compileHTML('<p>A {cite bell} b {cite bell} and {cite missing cue:"Unknown work"}.</p>\n{cite endnote}',cache,{citationStyle:'chicago-author-date'});
+  const cache=makeCache([{id:'bell',type:'book',state:'resolved',title:'Synthetic reading',authors:[{family:'Bell'}],issued:[1992],tags:['reading'],identifiers:[{scheme:'url',value:'https://example.org/reading'}]}, {id:'plain',type:'book',state:'resolved',title:'Reading without access links',authors:[{family:'Mori'}],issued:[2001]}]);
+  const source='<p>A {cite bell tags:"reading, methods"} b {cite bell} and {cite plain}. Also {cite missing cue:"Unknown work"}.</p>\n{cite endnote}';
+  const result=compileHTML(source,cache,{citationStyle:'chicago-author-date'});
   const css=await readFile(process.env.CITATION_COLOR_TEST_CSS||new URL('../dist/citation-inspector.css',import.meta.url),'utf8');
   const runtime=await readFile(new URL('../dist/citation-inspector.mjs',import.meta.url),'utf8');
+  const compiler=await readFile(new URL('../dist/citation-compiler.mjs',import.meta.url),'utf8');
   const expectedLight={paper:'rgb(255, 255, 255)',ink:'rgb(23, 40, 72)',accent:'rgb(33, 79, 171)',line:'rgb(169, 186, 212)',wash:'rgb(234, 241, 253)',unresolvedPaper:'rgb(255, 240, 242)',unresolvedInk:'rgb(161, 38, 53)'};
   for(const scheme of ['light','dark']){
     const context=await browser.newContext({colorScheme:scheme,viewport:{width:820,height:900}});
@@ -24,12 +26,20 @@ export async function checkColorSchemes(browser,evidence){
       await page.route('http://citation.test/**',async route=>{
         const path=new URL(route.request().url()).pathname;
         if(path==='/citation-inspector.css')return route.fulfill({contentType:'text/css',body:css});
+        if(path==='/citation-compiler.mjs')return route.fulfill({contentType:'text/javascript',body:compiler});
         if(path==='/citation-inspector.mjs')return route.fulfill({contentType:'text/javascript',body:runtime});
         if(path==='/fixture.mjs')return route.fulfill({contentType:'text/javascript',body:`import {initializeCitationInspector} from './citation-inspector.mjs';initializeCitationInspector(document.querySelector('citation-inspector'),{cache:${JSON.stringify(result.cache)}});`});
         if(path==='/')return route.fulfill({contentType:'text/html',headers:{'Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self'"},body:`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Color scheme regression</title><link rel="stylesheet" href="/citation-inspector.css"><style>body{background:${scheme==='dark'?'#151515':'#fff'};color:${scheme==='dark'?'#eee':'#172848'};font:18px system-ui;margin:2rem}citation-inspector{display:contents}</style></head><body><main><h1>References</h1><section id="host"><citation-inspector>${result.html}<span data-citation-part="tag">Reading</span><button data-citation-part="access-help">Access options</button></citation-inspector></section></main><script type="module" src="/fixture.mjs"></script></body></html>`});
         return route.abort();
       });
       await page.goto('http://citation.test/');
+      const compiled=await page.evaluate(async({source,cache})=>{const {compileHTML}=await import('/citation-compiler.mjs');return compileHTML(source,cache,{citationStyle:'chicago-author-date'});},{source,cache});
+      assert.deepEqual(compiled,result,'browser compiler matches Node for quoted tags and control separators');
+      const plain=page.locator('[data-ci-reference-record="plain"]');
+      assert.equal(await plain.locator('[data-citation-part~="backlink-separator"]').count(),0);
+      assert.equal(await plain.locator('[data-citation-part~="backlinks"] a').count(),1);
+      const accessed=page.locator('[data-ci-reference-record="bell"]');
+      assert.equal(await accessed.locator('[data-citation-part~="backlink-separator"]').count(),1);
       await page.locator('[data-ci-record="bell"][data-citation-part~="cite"]').first().click();
       const panel=page.getByRole('dialog',{name:'cite.inator',exact:true});await panel.waitFor();
       const inspect=()=>page.evaluate(()=>{
