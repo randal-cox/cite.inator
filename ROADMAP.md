@@ -23,7 +23,7 @@ Milestone [0.5.0 — Developer learning and live demos](docs/milestones/0.5.0.md
 
 ## Follow-up after the 0.6 library release
 
-[Draft99](https://github.com/randal-cox/draft.inator/issues/99): the importer's own repeated backslash look-ahead is repaired in unreleased source. Full extraction output matches0.6.1 across7,200 comparisons;440 unit tests pass. The public40,000-backslash benchmark is still about58ms/101ms for partition/analyze because Marked punctuation masking remains costly. The requested under50ms/roughly-linear API acceptance stays open. A bounded fresh review recommends retaining this scanner repair and scoping dependency optimization separately.
+[Draft99](https://github.com/randal-cox/draft.inator/issues/99): the importer's own repeated backslash look-ahead is repaired in unreleased source. Full extraction output matches0.6.1 across7,200 comparisons;440 unit tests pass. The public40,000-backslash benchmark is still about58ms/101ms for partition/analyze because Marked punctuation masking remains costly. Randal explicitly accepted this measured performance as sufficient. The original under50ms/roughly-linear target remains unmet, but further Marked optimization is deferred and does not block this repair. Publication and adopter integration remain separate.
 
 [Draft70](https://github.com/randal-cox/draft.inator/issues/70) quoted per-citation tag lists and [draft76](https://github.com/randal-cox/draft.inator/issues/76) orphan endnote separators are repaired in unreleased source. Bare/quoted lists share slug validation; separators require preceding access links or a trailing inspect control. Unit, CLI and browser regressions cover these paths. Publication and adopter verification remain pending.
 

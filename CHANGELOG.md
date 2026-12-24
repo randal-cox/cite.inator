@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Scan each backslash run once during importer marker protection, preserving source spans. The remaining Markdown dependency cost is tracked separately; the full issue99 timing target is not yet met.
+- Scan each backslash run once during importer marker protection, preserving source spans. Randal accepted the measured performance improvement as sufficient for issue99; the original timing target remains unmet because of a known Markdown dependency cost.
 
 - Accept balanced quoted per-citation tag lists while retaining slug validation, duplicate-option rejection and source-preserving annotation.
 - Omit the endnote back-link separator when no access link or trailing inspect control precedes it. Back-link controls and their row layout are retained.
