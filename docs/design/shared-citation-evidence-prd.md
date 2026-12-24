@@ -195,6 +195,24 @@ Disagreement is retained with its resolution. Corrections and withdrawals append
 
 **Requested feature; scoring rules and delivery stage remain to be agreed.** Both hosts provide a motivating manuscript scoreboard using the same contribution, assessment, resolution and responsibility records. draft supplies the editing/review interactions; each host owns the durable scoreboard projection and its audience policy. Reuse existing Wavinator/math scoreboard patterns where they fit rather than creating a separate credit ledger.
 
+#### Personal, document and project views
+
+The user menu offers **“My contributions”** as a starting point for the signed-in person's overall recorded contributions across the sources they may access. Opening a project shows the team's contributions and makes that person's work within the project easy to find. Both docs and CMS support the same views and filter meanings.
+
+Allow composable slices by document, all documents in a project, document tags, contributor, contribution category, originating application and date range, including “last month”. Distinguish contributions made during a period from documents created or modified during that period; label the selected meaning and date boundaries. A filter summary makes the scope explicit. A document appearing under several tags or views must not multiply the same contribution when results are combined.
+
+A project view can combine manuscript work with authorized research activities from other applications, such as Wavinator observations. Preserve the originating application's event ID, actor, activity time, project/document association, contribution category and a link to its evidence. Reuse established identity and project mappings; unresolved mappings remain explicit. Each application retains ownership of its records and corrections. Aggregation is a projection over those records, not a new competing ledger. Stable source references prevent an imported observation or mirrored edit from earning credit twice.
+
+#### Recorded contributions are a lower bound
+
+The scoreboard makes recorded work auditable and trackable; it cannot capture all the work that made a project possible. For example, one person may record an EEG observation while Angela fitted the participant's EEG leads. The observation record alone establishes neither who prepared the participant nor that nobody else contributed.
+
+Present the result as **recorded contributions**, a lower bound on documented activity rather than a complete measure of effort, merit or project value. No recorded activity means no activity recorded in the selected accessible sources and period; it does not mean no work was done. Show which sources and activity types are included, unavailable or not connected. Unequal instrument coverage must not silently become a judgment about people.
+
+Allow a path for collaborators to credit work outside automatic capture, such as participant preparation, recruitment, mentoring or experimental setup. Such additions name the contributor, recorder, activity time and provenance, distinguish self-reported or collaborator-attested work from automatically observed events, and allow correction or dispute. They must not imply that software witnessed the work. The exact entry and confirmation workflow remains an owner decision.
+
+#### Recognition and manuscript completion
+
 During preparation, show meaningful progress and who helped: authored or substantively revised passages, source materials curated, citation assessments completed, concerns identified, repairs accepted, and final human reviews. Include careful confirmation that a source supports a claim as well as corrections. A useful disagreement earns recognition; agreement is not the only rewarded outcome. Credit the people or models involved in proposing, assessing and repairing separately.
 
 At manuscript completion, provide a contribution summary for the exact version: who contributed what and when, linked to the underlying work, with current review coverage and named human responsibility. Reopening a review or revising text updates current completion without erasing historical credit. The summary can inform acknowledgments and contribution statements; it does not automatically determine authorship eligibility, author order or scientific validity.
@@ -265,6 +283,8 @@ Excluded from this PRD's first implementation: a new storage product, whole-libr
 | Model agreement | The assessment and passages are retained with agent/model provenance; human responsibility is still an explicit action. |
 | Human disagreement and repair | The concern, author's response, exact edit, contribution lineage and resulting revision remain connected. |
 | Contribution scoreboard in both hosts | docs and CMS derive visible credit from the same attributed events; the final version summary links contributions to evidence. Repeated clicks do not inflate credit, stale review is visible, private identities stay private, and points cannot grant responsibility. |
+| Personal and filtered project views | “My contributions” and project views support composable document, project, tag and date slices with explicit scope; overlapping views and cross-application mirrors do not double-count events. |
+| Partial capture and additional credit | Included sources and missing coverage are visible; no record does not imply no work. Added credit distinguishes its recorder, contributor and attestation from observed events, while preserving access controls. |
 | Final human pass | Every current citation use has its required human decision; the final reviewer accepts responsibility for the exact complete version. |
 | Change during/after review | Stale completion cannot approve changed text or files; old evidence remains inspectable at its original version. |
 | Readable file with poor extraction | Available bytes and incomplete extraction are distinct; assessment coverage is honest. |
@@ -280,7 +300,7 @@ Use rights-cleared sources and independently reviewed claim/passage examples to 
 2. Agree the first viewer/extraction capabilities and explicit file/page/token limits. The current cite file reader is an import working-copy extractor, not an existing assessment or stable passage-viewing service.
 3. Choose defaults for file visibility, external processing, public assessments/credits and reviewer copies. Confirm identity requirements for private local sign-offs versus published responsibility records.
 4. Decide whether the final reviewer must be a different person, how a declared disagreement is resolved, and which publication modes enforce the full review gate.
-5. Agree scoreboard categories, any points/badges/ranking, audience defaults and delivery stage for docs and CMS. Review existing Wavinator/math patterns before choosing a shared projection; no score should silently define authorship or replace review.
+5. Agree scoreboard categories, any points/badges/ranking, audience defaults and delivery stage for docs and CMS, including cross-application project/identity mapping, time-filter semantics and attestation of work outside automatic capture. Review existing Wavinator/math patterns before choosing a shared projection; no score should silently define authorship or replace review.
 6. Agree any occurrence-specific material selector in author notation. Keep ordinary authors free of hand-maintained JSON, identifier aliases and site configuration.
 
 ## 15. Existing contracts and planning inputs
