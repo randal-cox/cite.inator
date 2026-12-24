@@ -30,10 +30,14 @@ function protectedMarkers(source,citationKeyword) {
   for (;cursor<source.length;cursor++) { decoded += source[cursor]; starts.push(cursor); ends.push(cursor+1); }
   // Escaped literal examples must remain protected after Markdown unescapes them.
   let literal = ''; const literalStarts = [], literalEnds = [];
+  let backslashRunEnd = 0;
   for (let index=0;index<decoded.length;index++) {
-    let next = index;
-    while (decoded[next] === '\\') next++;
-    const until = next > index && ['{','}'].includes(decoded[next]) ? next : index;
+    // Reuse each run's end while retaining every non-brace character and offset.
+    if (index >= backslashRunEnd) {
+      backslashRunEnd = index;
+      while (decoded[backslashRunEnd] === '\\') backslashRunEnd++;
+    }
+    const until = backslashRunEnd > index && ['{','}'].includes(decoded[backslashRunEnd]) ? backslashRunEnd : index;
     literal += decoded[until]; literalStarts.push(starts[index]); literalEnds.push(ends[until]);
     index = until;
   }

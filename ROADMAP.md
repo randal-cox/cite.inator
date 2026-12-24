@@ -23,6 +23,8 @@ Milestone [0.5.0 — Developer learning and live demos](docs/milestones/0.5.0.md
 
 ## Follow-up after the 0.6 library release
 
+[Draft99](https://github.com/randal-cox/draft.inator/issues/99): the importer's own repeated backslash look-ahead is repaired in unreleased source. Full extraction output matches0.6.1 across7,200 comparisons;440 unit tests pass. The public40,000-backslash benchmark is still about58ms/101ms for partition/analyze because Marked punctuation masking remains costly. The requested under50ms/roughly-linear API acceptance stays open. A bounded fresh review recommends retaining this scanner repair and scoping dependency optimization separately.
+
 [Draft70](https://github.com/randal-cox/draft.inator/issues/70) quoted per-citation tag lists and [draft76](https://github.com/randal-cox/draft.inator/issues/76) orphan endnote separators are repaired in unreleased source. Bare/quoted lists share slug validation; separators require preceding access links or a trailing inspect control. Unit, CLI and browser regressions cover these paths. Publication and adopter verification remain pending.
 
 [Draft issue67](https://github.com/randal-cox/draft.inator/issues/67) reports light-only endnote/button defaults on dark pages. The 0.6.1 release adds preference-based dark defaults without overriding host colors. Focused dedicated-browser regression covers unchanged light colors, dark contrast, host inheritance across page/shadow DOM, narrow modal backdrops and arrow containment; it fails against the released stylesheet. The fix is released in [0.6.1](docs/milestones/0.6.1.md); [Draft reported verified editor adoption](https://github.com/randal-cox/draft.inator/issues/67#issuecomment-8006748263); the two later repairs above require separate acceptance.

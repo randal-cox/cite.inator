@@ -13450,10 +13450,13 @@ function protectedMarkers(source, citationKeyword) {
   }
   let literal = "";
   const literalStarts = [], literalEnds = [];
+  let backslashRunEnd = 0;
   for (let index = 0; index < decoded.length; index++) {
-    let next = index;
-    while (decoded[next] === "\\") next++;
-    const until = next > index && ["{", "}"].includes(decoded[next]) ? next : index;
+    if (index >= backslashRunEnd) {
+      backslashRunEnd = index;
+      while (decoded[backslashRunEnd] === "\\") backslashRunEnd++;
+    }
+    const until = backslashRunEnd > index && ["{", "}"].includes(decoded[backslashRunEnd]) ? backslashRunEnd : index;
     literal += decoded[until];
     literalStarts.push(starts[index]);
     literalEnds.push(ends[until]);
