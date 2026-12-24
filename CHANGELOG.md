@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.6.2 — 23 December 2026
+
 - Scan each backslash run once during importer marker protection, preserving source spans. Randal accepted the measured performance improvement as sufficient for issue99; the original timing target remains unmet because of a known Markdown dependency cost.
 
 - Accept balanced quoted per-citation tag lists while retaining slug validation, duplicate-option rejection and source-preserving annotation.

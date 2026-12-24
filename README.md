@@ -14,7 +14,7 @@ A claim {cite doi:10.1371/journal.pmed.0020124 | cue:"Ioannidis 2005"}.
 
 The optional `cue:` is a generated work label for editors; tools may replace it. Resolved references use their bibliographic metadata; until resolution, a cue supplies visibly flagged provisional wording. A build or import step resolves bibliographic metadata and keeps a generated cache. Authors normally write identifiers, rather than reference JSON. Curated records remain useful for sources without identifiers and for site-specific metadata. [Load and initialize](#load-and-initialize) · [Overview](https://randal-cox.github.io/cite.inator/about.html) · [Try the examples](https://randal-cox.github.io/cite.inator/).
 
-**Release 0.6.1 — Dark-scheme citation controls.** [Release and downloads](https://github.com/randal-cox/cite.inator/releases/tag/v0.6.1). This patch adds dark defaults while preserving host colors. Includes the local bibliography workspace, selected Zotero/CSL adapters, CSL-JSON/BibTeX/RIS interchange, reviewed metadata refresh, source checks and the established compiler/import/reader tools.
+**Release 0.6.2 — Citation and importer fixes.** [Release and downloads](https://github.com/randal-cox/cite.inator/releases/tag/v0.6.2). This patch accepts quoted citation tag lists, removes orphan endnote separators and speeds up long backslash runs during import. Includes the local bibliography workspace, selected Zotero/CSL adapters, CSL-JSON/BibTeX/RIS interchange, reviewed metadata refresh, source checks and the established compiler/import/reader tools.
 
 **Bibliography tools:** A local Bibliography review workspace, [file import, reviewed refresh and source checks](docs/library-maintenance.md), selected Zotero/CSL metadata adapters, and CSL-JSON/BibTeX/RIS exports are implemented. [Zotero API and limitations](docs/zotero.md). Live Zotero account connection and editor persistence belong to the host; authenticated Zotero/KR acceptance and quote support remain follow-up work.
 
@@ -35,7 +35,7 @@ To serve the demos from the checkout, run `npm start` from the repository root.
 
 **Without npm.** Start with [the standalone demo](https://github.com/randal-cox/cite.inator/tree/main/demos/drop-in), or copy `dist/citation-inspector.mjs`, `dist/citation-inspector.css`, and `dist/LICENSE` into your public assets. The browser uses the two adjacent assets and the compiled page’s JSON cache. Serve them from the same origin over HTTP or HTTPS.
 
-**With npm.** Run `npm ci` and `npm pack` in the downloaded checkout to build the current local tarball. Copy the tarball whose filename `npm pack` prints into your project, then pass that file to `npm install`. Its version follows the checkout; use tag `v0.5.1` to reproduce this release. The same browser assets are in `node_modules/cite-inator/dist/`. Import the compiler from `cite-inator`.
+**With npm.** Run `npm ci` and `npm pack` in the downloaded checkout to build the current local tarball. Copy the tarball whose filename `npm pack` prints into your project, then pass that file to `npm install`. Its version follows the checkout; use tag `v0.6.2` to reproduce this release. The same browser assets are in `node_modules/cite-inator/dist/`. Import the compiler from `cite-inator`.
 
 ```html
 <link rel="stylesheet" href="./citation-inspector.css">
