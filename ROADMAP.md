@@ -43,6 +43,8 @@ These deferrals preserve the implemented adapters, reconciliation, interchange, 
 
 The [shared PRD for docs, CMS, draft and cite](docs/design/shared-citation-evidence-prd.md) proposes host-owned source materials, citation assessments, attributed writing and repair history, final human responsibility, and contribution scoreboards in both docs and CMS. It is a draft for owner review, with no assigned release version. Material contracts, host integration, scoreboard rules and live publication remain proposed work.
 
+Randal authorized the ordered [scholarly evidence workstream](docs/plans/scholarly-evidence-workstream.md): agree shared tag compatibility with draft, rehearse a host-owned attachment contract, then build the revision-bound claim-assessment/repair/final-human-review loop. The initial compatibility review is locally complete; shared fixtures and partner agreement are next. No 0.7 version, grammar migration or live activation is assigned by this setup.
+
 ## Completed milestone 0.2.0 — Article tooling
 
 The adopter accepted `0.2.0-preview.0` at `77461de`. Version 0.2.0 adds its seven polish fixes and per-citation marker tag contributions (F5). F1–F3 provide editor tools, cross-page bibliography returns and topic filters. See [the milestone record](docs/milestones/0.2.0.md) and [the API guide](docs/article-tools.md). Final checks and independent closeout reviews passed; the release was published on 20 November and its downloaded assets verified. The milestone record distinguishes adopter and local evidence.

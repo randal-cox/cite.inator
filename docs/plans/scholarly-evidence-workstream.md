@@ -1,0 +1,67 @@
+# Scholarly evidence workstream
+
+**Status: active coordination and contract review.** Randal confirmed the sequence: shared tag language → source-material attachments → claim checking with human responsibility. This workstream has no assigned release version. Published 0.6.2 and its verified draft adoption are complete; they are not prerequisites to reopen.
+
+The [shared PRD](../design/shared-citation-evidence-prd.md) remains the product vision and requirements. This file owns the current execution sequence, acceptance boundaries and compatibility review. Draft's [PR132](https://github.com/randal-cox/draft.inator/pull/132) owns its proposed tag-language text. Avoid separately edited copies of either specification.
+
+## Deliverables and completion boundaries
+
+| Stage | Concrete deliverable | Observable completion | Exclusions and owner gates |
+| --- | --- | --- | --- |
+| 1. Tag-language agreement | A code-backed cite compatibility review, agreed shared fixtures and a scoped migration decision with draft. | Existing meanings and intentional changes are named; owners agree on parser/writer responsibilities; Randal decides any change to the approved authoring contract. | No global grammar rewrite, automatic manuscript migration, new parser framework, or unilateral changes to draft. |
+| 2. Attachment contract | A versioned material manifest and synthetic paper/supplement fixture, plus the smallest host adapter rehearsal. | Human links and JSON name the same exact host-owned file revisions; private projections omit unauthorized metadata; save/reopen and stale binding behavior are exercised. | Storage stays with docs/CMS. Choose the first actual host after assessing its current interfaces. No new storage service, library mirroring, or treating a fixture as live integration. |
+| 3. First review loop | A revision-bound request/result/decision contract, then one opted-in source assessment → human repair → final human review in draft and one host. | Exact manuscript/source/extraction versions and actor provenance remain connected; changed inputs invalidate current completion; final responsibility belongs to a human; authorized export preserves the applicable history. | Reuse host model execution and contribution records. No fabricated model verdict, automatic publication, or inference that a checkbox proves reading. Live activation and spending require their actual host configuration. |
+
+Contribution history and scoreboard projections follow the same attributed records, as defined in the PRD. They do not require another credit ledger or a points system before the first usable review loop.
+
+## Coordination loop with draft
+
+- Check the labelled `cite.inator` queue at session start, before changing a shared contract, and at stage closeout.
+- Keep the tag-language review on PR132. Use one labelled issue per concrete attachment/review request, with a synthetic example and observable acceptance criteria following issue7's format.
+- Send a useful update when there is a concrete proposal, an implementation commit/artifact, verification evidence, a changed assumption, or a decision needed. Include exact pins and distinguish implemented, locally verified, adopter-verified and released status. Avoid empty nudges and repeated evidence posts.
+- Review draft's response before the next dependent change. Continue independent fixtures/documentation while waiting; elapsed time is not agreement.
+- At roughly 90 active minutes, and before adding a substantial prerequisite, report what became usable, what remains, and the shortest route. Apply the repository's fresh-review rule after two checkpoints without an integratable result.
+- Close each accepted deliverable explicitly. Host integration and live activation remain separate gates. Do not assign a release, publish, merge another project's PR, or silently change the scope through coordination.
+
+## Stage 1: cite compatibility review
+
+Reviewed against cite `701fd20a9d55e34641a1331f2e892b9b71db8beb` (0.6.2 implementation) and draft's proposal at `ab36e4cba8da8ddca004d6cb563f1885c7ffe2cb`. The observations below were exercised through public compiler/scanner/writer APIs on Node22.24.0. No source was changed for these probes.
+
+| Proposed change | Observed current contract | Recommended treatment |
+| --- | --- | --- |
+| Canonical pipes between options | Piped and space-separated forms compile to equal full results. Optional pipes are deliberate and tested in `test/notation-fields.test.mjs`; author examples use both. | Canonical pipes can be a convention for new shared writers. Continue reading current space-separated citations. Narrowing the author-facing promise needs Randal's decision. |
+| Annotators emit pipes | `annotateMarkers` updates the cue while retaining existing separators, quoting and other fields. A no-pipe input stays no-pipe. | Separate creating a new marker from editing one field. Ordinary annotation must not become a separator migration. An explicit confirmed migration can change syntax. |
+| `formatRecordId` emits pipes | This API encodes only an identifier; it has no option separators to emit. | Put writer acceptance cases on actual marker builders/import edits, not on the ID encoder. |
+| Refuse reserved citation keywords | `citationKeyword:'ref'` currently works and has API, import and documentation coverage. | In a composed host, validate collisions against the host's registered tags before mounting. Do not break standalone custom-keyword readers globally without an agreed compatibility mode/migration. |
+| Reserve `end`, `otherwise`, `case` as heads | `formatRecordId` emits those bare IDs today, while `list` becomes `local:list`. | New shared writers can use explicit `local:` IDs after agreement. Existing readers must retain old meanings until a deliberate migration. A generic block recognizer must not seize valid existing citations first. |
+| A blank line ends every tag | Current scanner and Markdown compiler accept `{cite work` + a blank line + `locator:4}` as one citation. | This is an actual lexical change, not documentation-only alignment. Include its compatibility behavior in the decision and fixtures. |
+| Balanced nested tags outside quotes | The current scanner stops at the first unquoted closing brace. A quoted `prefix:"see {ref eq:a}"` is one complete citation; the unquoted nested form is not supported as one complete marker. | Keep balanced nesting a separately scoped parser change. Cover scanner, item/option splitting, Markdown/HTML adapters, annotation, import-protection ranges and exact offsets together. Do not fix only the final brace search. |
+| Preserve unknown tags/options and reserve private `comment:` | Source preservation and reader disclosure are different projections. cite already removes source-only fields before reader fallback. | Shared fixtures must verify both byte-preserving editing and omission of private fields in public render/export, including unknown tags and malformed input. |
+
+Source references: [compiler/scanner/ID writer](../../src/compiler.mjs), [option spans](../../src/notation-options.mjs), [annotation](../../src/tools.mjs), [import edit writer](../../src/import-review.mjs), [optional-pipe regressions](../../test/notation-fields.test.mjs), [identifier regressions](../../test/identifier-format.test.mjs).
+
+### Small shared fixture set to agree first
+
+1. Existing piped, unpiped and mixed markers; editing a cue changes only the owned value and is idempotent.
+2. Standalone custom keyword versus a real host tag collision; an error names the conflicting owner before content is changed.
+3. Bare and explicit local IDs named `end`, `otherwise`, `case`, `list` and `endnote`.
+4. Single-line, single-newline and blank-line inputs; unfinished quotes and nested braces; exact UTF-16 offsets, including astral characters.
+5. Literal code and HTML comments, escaped delimiters, grouped items, unknown options and private comments; test Markdown and HTML independently.
+6. New marker generation versus confirmed migration versus no-op load/save, with byte-preservation and second-pass invariants appropriate to each operation.
+
+The generic grammar should describe structural tokens; cite remains the semantic authority for citations. Shared fixtures can start as data without moving packages or adding a parser dependency. Any later common implementation needs owner agreement and evidence of reuse.
+
+## Stage 2 readiness observations
+
+Since the earlier PRD, a local `docs.inator` checkout has appeared. It currently has a generated Commons shell, `src/workspace-store.js` wrapping a workspace revision store and `src/contributor-adapter.js` exposing contributor/scoreboard routes. Its branch has no committed history yet. These are reuse candidates, not evidence of a manuscript attachment store or an end-to-end source review service.
+
+CMS is at `42be218` locally: early content/sign-in/group/gate work with a local simulator. Its README still describes it as unreleased. No storage implementation or cross-project change is authorized by this readiness observation.
+
+Ask draft for its current save/revision/asset/comment/actor hooks before selecting a host adapter or adding fields. The first material fixture is a synthetic paper plus supplement with stable material IDs, roles, exact file revisions, useful labels, media types and authorized host references. No new author notation is needed to rehearse a host-supplied manifest.
+
+## Current checkpoint
+
+- **Completed locally:** initial code-backed tag compatibility review and bounded three-stage execution plan; public-API probes above pass with the observed current behavior.
+- **Awaiting partner review:** shared-language compatibility recommendations and first editor/host contract seam; record response links here as they arrive.
+- **Next usable output:** agreed fixture data for stage1 and a minimal manifest/request/result rehearsal for stages2–3, without making them depend on a global syntax rewrite.
+- **Maintainer decision before incompatible implementation:** whether canonical pipes are a new-writing convention while existing optional-pipe/custom-keyword behavior remains supported, or a deliberate migration target. The present recommendation preserves existing readers and ordinary edits.
