@@ -30,7 +30,7 @@ Draft's clean local source at `d1605f28999b72fd134d54c2d90c88f86b397934` documen
 
 These observations identify integration candidates. Draft's response in180/181 must confirm the supported seam before a dependent public API or host-schema change.
 
-Docs currently wraps Commons `createWorkspaceRevisionStore` in `src/workspace-store.js`. The rehearsal uses that exact installed primitive, not a new store. It does not extend docs' current project schema: its validator currently selects a project catalog, not a manuscript/asset envelope. Actual docs/CMS integration and first-host selection remain open.
+Docs currently wraps Commons `createWorkspaceRevisionStore` in `src/workspace-store.js`. The rehearsal uses that exact installed primitive, not a new store. It does not extend docs' current project schema: its validator currently selects a project catalog, not a manuscript/asset envelope. Randal has selected Docs as the first host; its owner is being consulted before domain-schema integration.
 
 ## Reproducible rehearsal
 
@@ -54,4 +54,4 @@ Local verification on Node22.24.0: 451 unit tests **PASS**, including11 material
 
 Independent bounded source/privacy/testing/reader-copy/authorship review **PASS** after two confirmed defects were fixed and independently retested: normalized root-relative paths becoming network-path links, and later host callbacks mutating already-checked descriptor objects. Regressions cover both. Exact ID/revision whitespace rejection and narrow callback arguments also pass. The reader label uses “Full text” so non-paper sources remain accurate.
 
-This completes a **locally verified prototype/rehearsal deliverable**, not stage2 owner acceptance or integration. Next: draft reviews the field shape/current hooks, owners select the first host and verify coherent saves in that actual application, and approved reader configuration/package surfaces are integrated. Claim assessment, model execution, human decisions and scoreboard events remain separate stage3 work. No release version or live activation is assigned.
+This completes a **locally verified prototype/rehearsal deliverable**, not stage2 owner acceptance or integration. Next: draft reviews the field shape/current hooks, Docs guides the selected first-host adapter and owners verify coherent saves in that actual application, and approved reader configuration/package surfaces are integrated. Claim assessment, model execution, human decisions and scoreboard events remain separate stage3 work. No release version or live activation is assigned.
