@@ -11443,20 +11443,8 @@ var skip = (node) => excluded.has(node.tagName) || attr(node, "role")?.value.spl
   attr(node, "contenteditable")?.value.toLowerCase()
 ) || attr(node, "data-ci-record") || attr(node, "data-citation-part");
 
-// src/tools.mjs
-var escaped = (value) => value.replace(/[\\"{};|]/g, (character) => "\\" + character);
-var splitSpans = (source, separator) => {
-  const spans = [];
-  const pattern = /\\.|"[^"\\]*(?:\\.[^"\\]*)*"|./gsu;
-  let start = 0;
-  for (const match of source.matchAll(pattern)) if (match[0] === separator) {
-    spans.push({ start, end: match.index });
-    start = match.index + 1;
-  }
-  spans.push({ start, end: source.length });
-  return spans;
-};
-function textRanges(source, format, diagnostics, options) {
+// src/source-ranges.mjs
+function citationTextRanges(source, format, diagnostics, options) {
   if (format === "text") return [{ start: 0, end: source.length }];
   if (format === "html") {
     const ranges2 = [];
@@ -11525,10 +11513,24 @@ function textRanges(source, format, diagnostics, options) {
   if (cursor < normalized.length) ranges.push({ start: offsets[cursor], end: source.length });
   return ranges;
 }
+
+// src/tools.mjs
+var escaped = (value) => value.replace(/[\\"{};|]/g, (character) => "\\" + character);
+var splitSpans = (source, separator) => {
+  const spans = [];
+  const pattern = /\\.|"[^"\\]*(?:\\.[^"\\]*)*"|./gsu;
+  let start = 0;
+  for (const match of source.matchAll(pattern)) if (match[0] === separator) {
+    spans.push({ start, end: match.index });
+    start = match.index + 1;
+  }
+  spans.push({ start, end: source.length });
+  return spans;
+};
 function analyze(source, cache, options) {
   if (typeof source !== "string") throw new TypeError("Supply source text.");
   const diagnostics = [];
-  const ranges = textRanges(source, options.format || "text", diagnostics, options);
+  const ranges = citationTextRanges(source, options.format || "text", diagnostics, options);
   const markers = [];
   const blocks = [];
   for (const range of ranges) {
@@ -11611,7 +11613,7 @@ function collectMarkerTags(sources, cache, options = {}) {
     if (!entry || typeof entry.source !== "string") throw new TypeError("Each source must contain source text.");
     const settings = { ...options, ...entry.options, ...entry.format && { format: entry.format } };
     const issues = [];
-    const ranges = textRanges(entry.source, settings.format || "text", issues, settings);
+    const ranges = citationTextRanges(entry.source, settings.format || "text", issues, settings);
     for (const range of ranges) for (const marker of scanCitationMarkers(entry.source.slice(range.start, range.end), settings)) {
       if (marker.token?.malformed) issues.push({ state: "malformed", code: "citation-malformed", start: range.start + marker.start });
       if (marker.token?.type !== "citation") continue;
@@ -11635,7 +11637,7 @@ function collectMarkerTags(sources, cache, options = {}) {
 function migrateCitationCues(source, options = {}) {
   if (typeof source !== "string") throw TypeError("Supply authored source text.");
   const diagnostics = [], edits = [];
-  for (const range of textRanges(source, options.format || "text", diagnostics, options)) for (const marker of scanCitationMarkers(source.slice(range.start, range.end), options)) {
+  for (const range of citationTextRanges(source, options.format || "text", diagnostics, options)) for (const marker of scanCitationMarkers(source.slice(range.start, range.end), options)) {
     if (marker.token?.incomplete) continue;
     const head = /^\{\s*[^\s]+\s+/u.exec(marker.raw);
     if (!head) continue;

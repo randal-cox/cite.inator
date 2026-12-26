@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add experimental revision-bound citation review records and an actual-draft/Commons rehearsal with explicitly simulated assessments and human actions. Share the existing annotation source ranges without changing their behavior; source tools and copied bundles remain synchronized. Host adoption, complete paragraph coverage, provider activation and release remain pending.
+
 - Add an experimental host-owned material projection/view contract and synthetic Commons revision-store rehearsal for owner review. Package exports, browser bundles and existing reader surfaces are unchanged; host integration and release remain pending.
 
 ## 0.6.2 — 23 December 2026

@@ -73,17 +73,19 @@ Ask draft for its current save/revision/asset/comment/actor hooks before selecti
 
 The [material contract rehearsal](materials-contract.md) now provides the proposed field/API shape, synthetic files, source tests and actual Commons-primitive browser evidence. It remains separate from docs/CMS/draft product integration.
 
+The [review-record/editor rehearsal](evidence-review-contract.md) now provides revision-bound records, per-use coverage and fresh signoff applicability, exercised through actual draft and Commons adapters with a prepared fixture provider. Real inference, all-paragraph completeness and actual application integration remain distinct unfinished gates.
+
 ## Shared coordination records
 
 | Stage | Draft record | Current state |
 | --- | --- | --- |
 | Tag language | [PR132 compatibility review](https://github.com/randal-cox/draft.inator/pull/132#issuecomment-8097737371) | Initial findings posted; 24-case fixture set locally passes both adapters. Partner response, fixture adoption and maintainer contract decisions pending. |
 | Materials | [Issue180](https://github.com/randal-cox/draft.inator/issues/180) | Experimental material projection/view module and Commons-primitive rehearsal locally verified; current editor/host hook and owner review pending. |
-| Claim checking | [Issue181](https://github.com/randal-cox/draft.inator/issues/181) | Revision-bound assessment/repair/final-human-review seam request opened, following issue180. |
+| Claim checking | [Issue181](https://github.com/randal-cox/draft.inator/issues/181) | Experimental records and actual-draft/Commons fixture rehearsal locally verified; owner agreement, actual host integration and real inference remain pending. |
 
 ## Current checkpoint
 
-- **Completed locally:** initial code-backed tag compatibility review, bounded three-stage execution plan and 24-case portable fixture set (48 source/copied-adapter runs PASS), plus the experimental material contract and Commons-primitive host rehearsal (451 unit tests and dedicated Chromium PASS).
+- **Completed locally:** initial code-backed tag compatibility review, bounded three-stage execution plan and 24-case portable fixture set (48 source/copied-adapter runs PASS), plus the experimental material contract and Commons-primitive host rehearsal (451 unit tests and dedicated Chromium PASS); review records and an actual-draft/Commons fixture loop are now verified as well (468 total unit tests,17 new tests on both Node versions, nine-case browser rehearsal PASS).
 - **Awaiting partner review:** shared-language compatibility recommendations and first editor/host contract seam; record response links here as they arrive.
-- **Next usable output:** draft adoption/agreement of the stage1 fixtures, plus draft review/first-host integration of the stage2 material contract and a minimal stage3 request/result rehearsal, independent of a global syntax rewrite.
+- **Next usable output:** draft adoption/agreement of the stage1 fixtures, plus owner agreement and first actual host integration of the material/review seams. The local records/editor fixture is complete; real model execution and all-paragraph coverage remain, independent of a global syntax rewrite.
 - **Maintainer decision before incompatible implementation:** whether canonical pipes are a new-writing convention while existing optional-pipe/custom-keyword behavior remains supported, or a deliberate migration target. The present recommendation preserves existing readers and ordinary edits.
