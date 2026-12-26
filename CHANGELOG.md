@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add an experimental host-owned material projection/view contract and synthetic Commons revision-store rehearsal for owner review. Package exports, browser bundles and existing reader surfaces are unchanged; host integration and release remain pending.
+
 ## 0.6.2 — 23 December 2026
 
 - Published at `2b214dc8c35d6f86af0cdb5117b5c1e503875827` after the full milestone and independent reviews; all five archives/checksums downloaded and verified. Draft adoption follows publication.
