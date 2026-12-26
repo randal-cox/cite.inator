@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createReviewInventory,createReviewRequest,recordAssessment,recordResolution,recordHumanDecision,reviewCoverage,recordCitationSignoff,citationSignoffStatus} from '../src/evidence-review.mjs';
-import {fixtureHuman as human,fixtureAgent as agent,fixtureTime as at,createEvidenceFixture} from './fixtures/evidence-review.mjs';
+import {fixtureHuman as human,fixtureAgent as agent,fixtureTime as at,createEvidenceFixture,fixtureInputFor} from './fixtures/evidence-review.mjs';
 const fixture=await createEvidenceFixture();
 const execution={id:'fixture-run',providerId:'fixture-provider',modelId:'fixture-model',promptVersion:'fixture-prompt-v1',evidenceMode:'fixture'};
-const assess=(request,result=fixture.result,id='assessment-1',reviewer=agent)=>recordAssessment(request,result,{id,reviewer,at,...(reviewer.kind==='agent'?{execution:{...execution,requestKey:request.key}}:{})});
+const assess=(request,result=fixture.result,id='assessment-1',reviewer=agent)=>{const modelInput=reviewer.kind==='agent'?fixtureInputFor(request):undefined;return recordAssessment(request,result,{id,reviewer,at,...(modelInput?{modelInput,execution:{...execution,requestKey:request.key,inputKey:modelInput.key}}:{})});};
 const decide=(request,assessment,options={})=>recordHumanDecision(request,{id:'decision-1',action:'accept',statement:'Fixture only: I reviewed this citation use.',assessmentIds:[assessment.id],at,...options},{reviewer:human,assessments:[assessment]});
 
 test('canonical inventory cannot be completed with missing units or model agreement alone',()=>{
@@ -31,7 +31,7 @@ test('claims, exact file/extraction revisions, quoted passages and coverage rema
 test('result text cannot choose its actor, execution provenance or responsibility role',()=>{
  const finding=assess(fixture.request,{...fixture.result,actor:human,execution:{id:'pretend'}});
  assert.equal(finding.actor.kind,'agent');assert.equal(finding.execution.id,'fixture-run');
- assert.throws(()=>recordAssessment(fixture.request,fixture.result,{id:'x',reviewer:agent,at,execution:{...execution,evidenceMode:'live'}}),/execution/);
+ assert.throws(()=>recordAssessment(fixture.request,fixture.result,{id:'x',reviewer:agent,at,modelInput:fixtureInputFor(fixture.request),execution:{...execution,requestKey:fixture.request.key,inputKey:fixtureInputFor(fixture.request).key,evidenceMode:'live'}}),/execution/);
  assert.throws(()=>recordAssessment(fixture.request,fixture.result,{id:'x',reviewer:human,at,execution}),/human assessment/);
 });
 
@@ -131,7 +131,7 @@ test('manuscript-context material does not establish inspection of a separately 
 
 test('a late execution result cannot be rebound to the repaired request',()=>{
  const after=fixture.requestFor({source:fixture.source.replace('applies to all populations','was observed in one university sample'),revision:'r2'});
- assert.throws(()=>recordAssessment(after.request,fixture.result,{id:'late',reviewer:agent,at,execution:{...execution,requestKey:fixture.request.key}}),/execution/);
+ assert.throws(()=>recordAssessment(after.request,fixture.result,{id:'late',reviewer:agent,at,modelInput:fixtureInputFor(after.request),execution:{...execution,requestKey:fixture.request.key,inputKey:fixtureInputFor(after.request).key}}),/execution/);
  const finding=assess(after.request);assert.equal(finding.execution.requestKey,after.request.key);
 });
 

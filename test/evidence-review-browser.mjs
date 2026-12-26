@@ -53,7 +53,7 @@ try{
  });
  assert.equal(rendered.manifest.materials.length,2);assert(!JSON.stringify(rendered).includes('PRIVATE_'));assert.deepEqual(rendered.visibleIds,rendered.manifest.materials.map(item=>item.id));assert.equal(rendered.revision,rendered.manifest.materials.find(item=>item.id==='material-paper').file.revision);
  const before=await page.evaluate(()=>({snapshot:window.reviewRehearsal.snapshot(),phases:window.reviewRehearsal.phases}));
- assert.equal(before.snapshot.value.source,repaired);assert.equal(before.snapshot.value.assessments.length,2);assert.equal(before.snapshot.value.resolutions.length,1);assert(before.snapshot.value.resolutions[0].contributionId.startsWith('workspace-session-revision-'));
+ assert.equal(before.snapshot.value.source,repaired);assert.equal(before.snapshot.value.assessments.length,2);assert.equal(before.snapshot.value.inputs.length,2);for(const finding of before.snapshot.value.assessments)assert(before.snapshot.value.inputs.some(input=>input.key===finding.execution.inputKey&&input.requestKey===finding.requestKey));assert.equal(before.snapshot.value.resolutions.length,1);assert(before.snapshot.value.resolutions[0].contributionId.startsWith('workspace-session-revision-'));
  assert.equal(before.snapshot.value.assessments[0].outcome,'qualifies');assert.equal(before.snapshot.value.assessments[1].outcome,'supports');assert.equal(before.snapshot.value.signoffs[0].evidenceMode,'fixture');assert.equal(before.snapshot.value.signoffs[0].actor.kind,'human');
  for(const phase of ['connecting','generating','committing'])assert(before.phases.includes(phase));
  await page.reload();await page.waitForFunction(()=>Boolean(window.reviewRehearsal));

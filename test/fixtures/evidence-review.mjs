@@ -2,7 +2,7 @@ import {createMaterialFixture} from './materials.mjs';
 import {extractImportFile} from '../../src/import-files.mjs';
 import {importHash} from '../../src/import-hash.mjs';
 import {MATERIALS_SCHEMA} from '../../src/materials.mjs';
-import {createReviewInventory,createReviewRequest} from '../../src/evidence-review.mjs';
+import {createReviewInventory,createReviewRequest,createModelReviewInput} from '../../src/evidence-review.mjs';
 
 export const fixtureHuman={id:'fixture-human',kind:'human',name:'Fixture human reviewer',basis:'simulated test actor'};
 export const fixtureAgent={id:'fixture-agent',kind:'agent',name:'Fixture model reviewer',basis:'simulated test actor'};
@@ -22,4 +22,10 @@ export async function createEvidenceFixture(){
  const start=extraction.text.indexOf(passage);
  const result={citationUseIds:['use-0-0'],outcome:'qualifies',rationale:'Fixture response: the synthetic paper covers one university sample, not all populations.',inspected:[{materialId,start:0,end:extraction.text.length}],passages:[{materialId,start,end:start+passage.length,quote:passage,pdfPage:1}]};
  return {material,extraction,requestFor,result,...requestFor()};
+}
+
+// Only synthetic test context is approved by this fixture helper. A real host
+// supplies its own permitted exact claim and audience-authorized/redacted paragraph projection.
+export function fixtureInputFor(request,overrides={}){
+ return createModelReviewInput(request,{requestKey:request.key,processingDecisionId:request.processing.decisionId,providerId:request.processing.providerId,modelId:'fixture-model',promptVersion:'fixture-prompt-v1',projectionId:'fixture-context-v1',claimText:request.claim.text,contextText:request.context.text,citationUseIds:request.citations.map(use=>use.id),materialIds:request.sources.filter(source=>source.extraction.text!==null).map(source=>source.materialId),...overrides});
 }

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add an explicit experimental model-input projection: host-selected context and sources, an unchanged captured claim, and assessment provenance bound to the exact messages/model/prompt. Host authorization and real provider integration remain pending.
+
 - Add experimental revision-bound citation review records and an actual-draft/Commons rehearsal with explicitly simulated assessments and human actions. Share the existing annotation source ranges without changing their behavior; source tools and copied bundles remain synchronized. Host adoption, complete paragraph coverage, provider activation and release remain pending.
 
 - Add an experimental host-owned material projection/view contract and synthetic Commons revision-store rehearsal for owner review. Package exports, browser bundles and existing reader surfaces are unchanged; host integration and release remain pending.
