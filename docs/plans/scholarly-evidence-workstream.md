@@ -59,6 +59,14 @@ CMS is at `42be218` locally: early content/sign-in/group/gate work with a local 
 
 Ask draft for its current save/revision/asset/comment/actor hooks before selecting a host adapter or adding fields. The first material fixture is a synthetic paper plus supplement with stable material IDs, roles, exact file revisions, useful labels, media types and authorized host references. No new author notation is needed to rehearse a host-supplied manifest.
 
+## Shared coordination records
+
+| Stage | Draft record | Current state |
+| --- | --- | --- |
+| Tag language | [PR132 compatibility review](https://github.com/randal-cox/draft.inator/pull/132#issuecomment-8097737371) | Initial cite findings and shared-fixture recommendation posted; partner response and maintainer contract decisions pending. |
+| Materials | [Issue180](https://github.com/randal-cox/draft.inator/issues/180) | Synthetic paper/supplement rehearsal and current editor/host hook request opened. |
+| Claim checking | [Issue181](https://github.com/randal-cox/draft.inator/issues/181) | Revision-bound assessment/repair/final-human-review seam request opened, following issue180. |
+
 ## Current checkpoint
 
 - **Completed locally:** initial code-backed tag compatibility review and bounded three-stage execution plan; public-API probes above pass with the observed current behavior.
