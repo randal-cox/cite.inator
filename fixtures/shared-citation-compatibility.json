@@ -1,0 +1,244 @@
+{
+  "schema": "cite-inator.shared-compatibility-fixtures.v1",
+  "status": "proposed shared fixture interface; observed 0.6.2 baseline, not a new grammar",
+  "sourceBaseline": "2b214dc8c35d6f86af0cdb5117b5c1e503875827",
+  "proposalReviewed": "randal-cox/draft.inator@ab36e4cba8da8ddca004d6cb563f1885c7ffe2cb",
+  "options": {
+    "citationStyle": "chicago-author-date"
+  },
+  "cache": {
+    "schema": "citation-inator.cache.v1",
+    "records": [
+      {
+        "id": "work",
+        "type": "book",
+        "state": "resolved",
+        "title": "Synthetic work",
+        "authors": [
+          {
+            "family": "Mori"
+          }
+        ],
+        "issued": [
+          2001
+        ]
+      },
+      {
+        "id": "other",
+        "type": "book",
+        "state": "resolved",
+        "title": "Another synthetic work",
+        "authors": [
+          {
+            "family": "Li"
+          }
+        ],
+        "issued": [
+          2002
+        ]
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "optional-pipes",
+      "operation": "equivalent",
+      "source": "{cite work | cue:\"Mori 2001\" | locator:4}",
+      "variants": [
+        "{cite work cue:\"Mori 2001\" locator:4}",
+        "{cite work cue:\"Mori 2001\" | locator:4}"
+      ]
+    },
+    {
+      "id": "quoted-tag-list",
+      "operation": "equivalent",
+      "source": "{cite work | tags:a,b}",
+      "variants": [
+        "{cite work tags:\"a, b\"}",
+        "{cite work | tags:\"a,b\"}"
+      ]
+    },
+    {
+      "id": "grouped-items",
+      "operation": "equivalent",
+      "source": "{cite work | locator:4; other | prefix:\"compare\"}",
+      "variants": [
+        "{cite work locator:4; other prefix:\"compare\"}"
+      ]
+    },
+    {
+      "id": "existing-unpiped-cue-edit",
+      "operation": "annotate",
+      "source": "{cite work cue:\"old\" locator:4}",
+      "expectedSource": "{cite work cue:\"Mori 2001\" locator:4}"
+    },
+    {
+      "id": "mixed-separators-kept",
+      "operation": "annotate",
+      "source": "{cite work | cue:\"old\" locator:4}",
+      "expectedSource": "{cite work | cue:\"Mori 2001\" locator:4}"
+    },
+    {
+      "id": "explicit-local-id-kept",
+      "operation": "annotate",
+      "source": "{cite local:work | cue:\"old\"}",
+      "expectedSource": "{cite local:work | cue:\"Mori 2001\"}"
+    },
+    {
+      "id": "unknown-option-kept-in-source",
+      "operation": "annotate",
+      "source": "{cite work | cue:\"old\" | future:\"keep this\"}",
+      "expectedSource": "{cite work | cue:\"Mori 2001\" | future:\"keep this\"}"
+    },
+    {
+      "id": "utf16-edits-after-astral-character",
+      "operation": "annotate",
+      "source": "🧪 {cite work cue:\"old\" locator:4}",
+      "expectedSource": "🧪 {cite work cue:\"Mori 2001\" locator:4}",
+      "expectedEdits": [
+        {
+          "start": 14,
+          "end": 23,
+          "text": "cue:\"Mori 2001\""
+        }
+      ]
+    },
+    {
+      "id": "code-and-comment-exclusions-markdown",
+      "operation": "annotate",
+      "options": {
+        "format": "markdown"
+      },
+      "source": "`{cite work cue:\"literal\"}`\n\n<!-- {cite work cue:\"comment\"} -->\n\n{cite work cue:\"old\"}",
+      "expectedSource": "`{cite work cue:\"literal\"}`\n\n<!-- {cite work cue:\"comment\"} -->\n\n{cite work cue:\"Mori 2001\"}"
+    },
+    {
+      "id": "code-and-comment-exclusions-html",
+      "operation": "annotate",
+      "options": {
+        "format": "html"
+      },
+      "source": "<code>{cite work cue:\"literal\"}</code><!-- {cite work cue:\"comment\"} --><p>{cite work cue:\"old\"}</p>",
+      "expectedSource": "<code>{cite work cue:\"literal\"}</code><!-- {cite work cue:\"comment\"} --><p>{cite work cue:\"Mori 2001\"}</p>"
+    },
+    {
+      "id": "standalone-custom-ref-keyword",
+      "operation": "classify",
+      "source": "{ref work}",
+      "options": {
+        "citationKeyword": "ref"
+      },
+      "expectedKind": "citation"
+    },
+    {
+      "id": "single-newline-is-accepted",
+      "operation": "classify",
+      "source": "{cite work\nlocator:4}",
+      "expectedKind": "citation"
+    },
+    {
+      "id": "blank-line-baseline-is-accepted",
+      "operation": "classify",
+      "source": "{cite work\n\nlocator:4}",
+      "expectedKind": "citation"
+    },
+    {
+      "id": "unfinished-quote-is-malformed",
+      "operation": "classify",
+      "source": "{cite work cue:\"unfinished}",
+      "expectedKind": "malformed"
+    },
+    {
+      "id": "quoted-nested-tag-is-one-marker",
+      "operation": "classify",
+      "source": "{cite work | prefix:\"see {ref eq:a}\"}",
+      "expectedKind": "citation"
+    },
+    {
+      "id": "unquoted-nested-tag-not-supported",
+      "operation": "classify",
+      "source": "{cite work | prefix:see {ref eq:a}}",
+      "expectedKind": "malformed"
+    },
+    {
+      "id": "literal-escaped-marker",
+      "operation": "classify",
+      "source": "\\{cite work}",
+      "expectedKind": "malformed"
+    },
+    {
+      "id": "private-comment-resolved",
+      "operation": "private",
+      "source": "{cite work | comment:\"PRIVATE_SHARED_FIXTURE\"}",
+      "forbidden": "PRIVATE_SHARED_FIXTURE"
+    },
+    {
+      "id": "private-comment-unresolved",
+      "operation": "private",
+      "source": "{cite missing | cue:\"Mori 2001\" | comment:\"PRIVATE_SHARED_FIXTURE\"}",
+      "forbidden": "PRIVATE_SHARED_FIXTURE"
+    },
+    {
+      "id": "local-id-end",
+      "operation": "identifier",
+      "recordId": "end",
+      "expectedMinimal": "end",
+      "expectedExplicit": "local:end"
+    },
+    {
+      "id": "local-id-otherwise",
+      "operation": "identifier",
+      "recordId": "otherwise",
+      "expectedMinimal": "otherwise",
+      "expectedExplicit": "local:otherwise"
+    },
+    {
+      "id": "local-id-case",
+      "operation": "identifier",
+      "recordId": "case",
+      "expectedMinimal": "case",
+      "expectedExplicit": "local:case"
+    },
+    {
+      "id": "local-id-list",
+      "operation": "identifier",
+      "recordId": "list",
+      "expectedMinimal": "local:list",
+      "expectedExplicit": "local:list"
+    },
+    {
+      "id": "local-id-endnote",
+      "operation": "identifier",
+      "recordId": "endnote",
+      "expectedMinimal": "local:endnote",
+      "expectedExplicit": "local:endnote"
+    }
+  ],
+  "pendingDecisions": [
+    {
+      "id": "shared-keyword-collision",
+      "question": "Validate actual composed-host registry collisions without globally rejecting previously valid standalone keywords?",
+      "implemented": false
+    },
+    {
+      "id": "new-writers-and-existing-edits",
+      "question": "Canonical pipes for new markers while preserving existing separators on owned-field edits?",
+      "implemented": false
+    },
+    {
+      "id": "structural-heads",
+      "question": "Explicit local IDs for new shared writers while retaining existing reader meanings?",
+      "implemented": false
+    },
+    {
+      "id": "blank-line-boundary",
+      "question": "Which compatibility mode and migration covers a new blank-line terminator?",
+      "implemented": false
+    },
+    {
+      "id": "balanced-nesting",
+      "question": "Keep balanced unquoted nesting a separate scanner/adapter/import-offset change?",
+      "implemented": false
+    }
+  ]
+}

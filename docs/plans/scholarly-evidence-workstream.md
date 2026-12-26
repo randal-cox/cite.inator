@@ -1,6 +1,6 @@
 # Scholarly evidence workstream
 
-**Status: active coordination and contract review.** Randal confirmed the sequence: shared tag language → source-material attachments → claim checking with human responsibility. This workstream has no assigned release version. Published 0.6.2 and its verified draft adoption are complete; they are not prerequisites to reopen.
+**Status: active goal loop; coordination and contract review.** Randal confirmed the sequence: shared tag language → source-material attachments → claim checking with human responsibility. This workstream has no assigned release version. Published 0.6.2 and its verified draft adoption are complete; they are not prerequisites to reopen.
 
 The [shared PRD](../design/shared-citation-evidence-prd.md) remains the product vision and requirements. This file owns the current execution sequence, acceptance boundaries and compatibility review. Draft's [PR132](https://github.com/randal-cox/draft.inator/pull/132) owns its proposed tag-language text. Avoid separately edited copies of either specification.
 
@@ -51,6 +51,18 @@ Source references: [compiler/scanner/ID writer](../../src/compiler.mjs), [option
 
 The generic grammar should describe structural tokens; cite remains the semantic authority for citations. Shared fixtures can start as data without moving packages or adding a parser dependency. Any later common implementation needs owner agreement and evidence of reuse.
 
+### Portable compatibility fixtures — first integratable output
+
+The [shared fixture JSON](../../fixtures/shared-citation-compatibility.json) carries 24 synthetic cases with explicit current expectations. It records the 0.6.2 source baseline and reviewed draft proposal separately. The [small verification adapter](../../scripts/check-shared-citation-fixtures.mjs) checks the same data against source APIs and copied compiler/tools bundles:
+
+```sh
+node scripts/check-shared-citation-fixtures.mjs
+```
+
+Local result: **PASS**, 24 cases × 2 adapters = 48 runs, Node22.24.0. Cases cover optional/quoted/grouped fields, preserving separators and unknown source fields during cue edits, explicit local IDs, code/HTML-comment exclusion, exact UTF-16 edits after an astral character, single-newline/blank-line baseline, unfinished quotes, supported quoted nesting versus unsupported unquoted nesting, and private-comment omission from text/HTML/Markdown results. Annotation is checked for second-pass stability.
+
+Draft can consume the JSON through its own adapter; the source runner is a reference, not a required dependency. `pendingDecisions` lists the proposed host collision policy, new-writer convention, structural-ID policy, blank-line boundary and balanced nesting without executable future expectations. A passed baseline does not approve those proposals. Shared interface agreement and adopter execution remain pending; this is a locally verified fixture deliverable, not a new citation release or completion of stage1.
+
 ## Stage 2 readiness observations
 
 Since the earlier PRD, a local `docs.inator` checkout has appeared. It currently has a generated Commons shell, `src/workspace-store.js` wrapping a workspace revision store and `src/contributor-adapter.js` exposing contributor/scoreboard routes. Its branch has no committed history yet. These are reuse candidates, not evidence of a manuscript attachment store or an end-to-end source review service.
@@ -63,13 +75,13 @@ Ask draft for its current save/revision/asset/comment/actor hooks before selecti
 
 | Stage | Draft record | Current state |
 | --- | --- | --- |
-| Tag language | [PR132 compatibility review](https://github.com/randal-cox/draft.inator/pull/132#issuecomment-8097737371) | Initial cite findings and shared-fixture recommendation posted; partner response and maintainer contract decisions pending. |
+| Tag language | [PR132 compatibility review](https://github.com/randal-cox/draft.inator/pull/132#issuecomment-8097737371) | Initial findings posted; 24-case fixture set locally passes both adapters. Partner response, fixture adoption and maintainer contract decisions pending. |
 | Materials | [Issue180](https://github.com/randal-cox/draft.inator/issues/180) | Synthetic paper/supplement rehearsal and current editor/host hook request opened. |
 | Claim checking | [Issue181](https://github.com/randal-cox/draft.inator/issues/181) | Revision-bound assessment/repair/final-human-review seam request opened, following issue180. |
 
 ## Current checkpoint
 
-- **Completed locally:** initial code-backed tag compatibility review and bounded three-stage execution plan; public-API probes above pass with the observed current behavior.
+- **Completed locally:** initial code-backed tag compatibility review, bounded three-stage execution plan and 24-case portable fixture set (48 source/copied-adapter runs PASS).
 - **Awaiting partner review:** shared-language compatibility recommendations and first editor/host contract seam; record response links here as they arrive.
-- **Next usable output:** agreed fixture data for stage1 and a minimal manifest/request/result rehearsal for stages2–3, without making them depend on a global syntax rewrite.
+- **Next usable output:** draft adoption/agreement of the stage1 fixtures, plus a minimal manifest/request/result rehearsal for stages2–3 that does not depend on a global syntax rewrite.
 - **Maintainer decision before incompatible implementation:** whether canonical pipes are a new-writing convention while existing optional-pipe/custom-keyword behavior remains supported, or a deliberate migration target. The present recommendation preserves existing readers and ordinary edits.

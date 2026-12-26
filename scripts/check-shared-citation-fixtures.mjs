@@ -1,0 +1,58 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import * as sourceCompiler from '../src/compiler.mjs';
+import * as sourceMarkup from '../src/markup.mjs';
+import * as sourceTools from '../src/tools.mjs';
+import * as copiedCompiler from '../dist/citation-compiler.mjs';
+import * as copiedTools from '../dist/citation-tools.mjs';
+
+const fixture=JSON.parse(await readFile(new URL('../fixtures/shared-citation-compatibility.json',import.meta.url),'utf8'));
+assert.equal(fixture.schema,'cite-inator.shared-compatibility-fixtures.v1');
+assert.equal(new Set(fixture.cases.map(item=>item.id)).size,fixture.cases.length,'unique case IDs');
+const adapters=[
+ {name:'source',compiler:sourceCompiler,markup:sourceMarkup,tools:sourceTools},
+ {name:'copied bundles',compiler:copiedCompiler,markup:copiedCompiler,tools:copiedTools}
+];
+const results=[];
+for(const adapter of adapters){
+ const {compiler,markup,tools}=adapter;
+ for(const item of fixture.cases){
+  const options={...fixture.options,...item.options};
+  const cache=()=>structuredClone(fixture.cache);
+  try{
+   switch(item.operation){
+    case 'equivalent':
+     for(const compile of [compiler.compileCitations,markup.compileHTML,markup.compileMarkdown]){
+      const expected=compile(item.source,cache(),options);
+      assert(!expected.diagnostics.some(d=>d.code==='citation-malformed'),'canonical fixture must parse');
+      for(const variant of item.variants)assert.deepEqual(compile(variant,cache(),options),expected);
+     }
+     break;
+    case 'annotate':{
+     const result=tools.annotateMarkers(item.source,cache(),options);
+     assert.equal(result.source,item.expectedSource);
+     if(item.expectedEdits)assert.deepEqual(result.edits,item.expectedEdits);
+     let rebuilt=item.source;
+     for(const edit of [...result.edits].reverse())rebuilt=rebuilt.slice(0,edit.start)+edit.text+rebuilt.slice(edit.end);
+     assert.equal(rebuilt,item.expectedSource,'edits reproduce expected source with UTF-16 offsets');
+     assert.equal(tools.annotateMarkers(result.source,cache(),options).changed,false,'second pass is stable');
+     break;
+    }
+    case 'classify':assert.equal(tools.markerKind(item.source,options),item.expectedKind);break;
+    case 'identifier':
+     assert.equal(tools.formatRecordId(item.recordId,options),item.expectedMinimal);
+     assert.equal(tools.formatRecordId(item.recordId,{...options,identifierForm:'explicit'}),item.expectedExplicit);
+     assert.equal(tools.markerKind(`{cite ${item.expectedExplicit}}`), 'citation');
+     break;
+    case 'private':
+     for(const compile of [compiler.compileCitations,markup.compileHTML,markup.compileMarkdown]){
+      assert(!JSON.stringify(compile(item.source,cache(),options)).includes(item.forbidden),'source-only comment omitted from public result');
+     }
+     break;
+    default:throw new Error('Unknown fixture operation: '+item.operation);
+   }
+  }catch(error){throw new Error(adapter.name+' / '+item.id+': '+error.message,{cause:error});}
+  results.push(adapter.name+'/'+item.id);
+ }
+}
+console.log(JSON.stringify({status:'PASS',node:process.version,fixture:fixture.schema,cases:fixture.cases.length,adapterRuns:results.length,proposalDecisionsPending:fixture.pendingDecisions.map(item=>item.id)}));
