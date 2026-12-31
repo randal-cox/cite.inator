@@ -4,6 +4,8 @@ Shared PRD for **docs.inator, cms.inator, draft.inator and cite.inator**.
 
 **Status:** draft 0.1 for owner review, 23 December 2026. Randal has endorsed the product direction and the human-responsibility workflow. The contracts and defaults below are proposals for implementation planning; this document assigns no release version and authorizes no deployment. Earlier planning sometimes calls docs.inator `doc.inator`; naming is outside this contract.
 
+Current [owner decisions and timing](../plans/scholarly-evidence-workstream.md#owner-decisions-and-pin-correction) refine these proposals: host-only records/bindings and revision authority; claim anchors through the shared tag specification; claim checking after draft1.0, with fixture-only planning until public contracts are agreed.
+
 ## 1. Vision: papers we can write this way
 
 Imagine writing a paragraph with its sources close at hand. Theandra reads the relevant paper and records why it agrees that the citation supports the paragraph, with the passages it relied on. Brad reads the same claim and says, “Too strong—revise based on what's in the paper.” The author changes the wording, preserving the connection between the criticism and the repair. A human then reviews every citation in the final manuscript and takes responsibility for the way those sources are used.
