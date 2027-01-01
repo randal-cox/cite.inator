@@ -41,3 +41,7 @@ The overview explains website citation maintenance and headline features, then e
 ## Recipe mechanisms
 
 Each card introduction names the mechanism and where to inspect it: marker fields in Source, metadata/configuration/tools in JavaScript, or generated structure in HTML. JavaScript and pretty-printed HTML sit side by side before the download buttons; relevant disclosures open on example selection and retain the reader’s choice during edits. Metadata-driven recipes include complete cited records, with the demonstrated fields first. Everyday examples precede the Advanced group.
+
+### Publish a verified source revision
+
+The Pages environment retains its branch protection. Dispatch `Learning site` from `main`; optional `source_ref` accepts only a full Git commit SHA and makes checkout/build use that immutable source revision. Leaving it empty uses the dispatch revision. Every existing unit/build/browser/learning/consistency gate still runs before upload and deployment. `BUILD.json` identifies the actual checked-out source, even when the workflow runs from main. This supports an explicitly accepted website candidate without merging unrelated source into the default branch or widening environment rules.

@@ -2,6 +2,8 @@
 
 ## Website entry follow-up
 
+- Allow a main-owned Pages dispatch to build an explicitly selected full source commit while retaining environment protection and all publication checks.
+
 - Lead GitHub visitors with Cite’s graphical masthead, large website/Playground buttons, a brief overview and graphical Guide/Import/Download links. Detailed API material is linked from the website. Library versions and release artifacts are unchanged.
 
 ## 0.5.1 — Released 25 November 2026

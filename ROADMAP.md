@@ -91,3 +91,5 @@ Current import follow-ups after the bounded parser pass: measure additional genu
 ## GitHub website entry
 
 Randal authorized a documentation-only follow-up making the docs website the first destination in the default README. The graphical brand masthead, large website/Playground buttons, concise overview and Guide/Import/Download buttons are implemented and independently reviewed; existing site URLs remain the destination. This does not change a library version or merge experimental source. Masthead website publication is tracked in [the current website milestone](https://github.com/randal-cox/cite.inator/blob/codex/cite-0.6-zotero/docs/milestones/masthead-adoption.md).
+
+Website deployment follow-up: the main-owned Pages dispatch can build an explicitly approved full source commit SHA while retaining environment branch protection and every build/test gate. BUILD provenance identifies that selected revision; default-branch source need not absorb unrelated work to publish the website.
