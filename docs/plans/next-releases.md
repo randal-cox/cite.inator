@@ -49,4 +49,4 @@ General tag syntax belongs to Draft and its integration to Docs. Cite owns citat
 
 ## Owner feedback and status
 
-No new urgent request was present in Cite’s Agent Mail at the start of this planning session. Masthead’s shared footer PR9 is awaiting maintainer approval/released pin; the local Cite footer is already published and verified. The focus repair is being prepared as0.6.3 following Randal’s ASAP direction. A current Zotero host seam still needs owner feedback; do not claim host adoption from library tests.
+No new urgent request was present in Cite’s Agent Mail at the start of this planning session. Masthead’s shared footer PR9 is awaiting maintainer approval/released pin; the local Cite footer is already published and verified. The focus repair0.6.3 candidate is ready at `6edbb7eeb70c96e75d2c227ee43cfbce0e638cc8`, with all milestone checks, independent reviews and five final archives verified. Final publication awaits explicit acceptance; no tag or adopter installation is claimed. A current Zotero host seam still needs owner feedback; do not claim host adoption from library tests.
