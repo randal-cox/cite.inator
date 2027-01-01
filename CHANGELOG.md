@@ -1,8 +1,13 @@
 # Changelog
 
+## 0.7.0-preview.0 — More-source authoring in progress
+
+- Add typed manual-source data, inline source creation and a reusable native dialog for personal communication, webpage and video/audio. Preserve names, snapshots and per-citation time ranges.
+- Standard formatting and host adoption remain pending; no new complete-style coverage is claimed.
+
 ## 0.6.3 — Hover-focus repair
 
-Release candidate; publication pending maintainer acceptance.
+Published as v0.6.3 at `6edbb7eeb70c96e75d2c227ee43cfbce0e638cc8` after maintainer approval. Draft subsequently reported adoption on its main branch; its next release is separate.
 
 - Preserve the active editor and caret through open shadow roots when a citation panel opens on hover. Click and keyboard opening still focus the panel heading.
 

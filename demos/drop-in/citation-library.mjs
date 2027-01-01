@@ -1,4 +1,4 @@
-/*! cite-inator library v0.6.3 | MIT | See THIRD_PARTY_LICENSES.txt */
+/*! cite-inator library v0.7.0-preview.0 | MIT | See THIRD_PARTY_LICENSES.txt */
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -20920,6 +20920,17 @@ function parseFragment(fragmentContext, html, options2) {
   return parser.getFragment();
 }
 
+// src/source-types.mjs
+var SOURCE_TYPE_IDS = Object.freeze(["article-journal", "book", "thesis", "article", "dataset", "software", "webpage", "report", "chapter", "legislation", "document", "artwork", "image", "personal_communication", "motion_picture", "song"]);
+var aliases2 = Object.freeze({ communication: "personal_communication", video: "motion_picture", audio: "song", web: "webpage" });
+var MEDIA_SOURCE_TYPES = Object.freeze(["motion_picture", "song"]);
+var SOURCE_FORM_TYPES = Object.freeze([
+  { id: "communication", label: "Personal communication", recordType: "personal_communication" },
+  { id: "webpage", label: "Website", recordType: "webpage" },
+  { id: "video", label: "Video", recordType: "motion_picture" },
+  { id: "audio", label: "Audio", recordType: "song" }
+].map(Object.freeze));
+
 // src/title-parts.mjs
 function normalizeTitleParts(parts, title) {
   if (!Array.isArray(parts) || !parts.length) return [];
@@ -20939,7 +20950,7 @@ var cleanText = (value) => typeof value === "string" ? value.trim() : "";
 var normalizeTags = (value) => [...new Set((Array.isArray(value) ? value : []).filter((tag) => typeof tag === "string" && /^[a-z0-9][a-z0-9-]{0,63}$/.test(tag)))];
 var stableId = /^[a-z0-9][a-z0-9.-]{0,159}$/;
 var doi = (value) => /^10\.\d{4,9}\/[^\s\u0000-\u001f\u007f<>{}]+$/iu.test(value) && !value.split("/").some((part) => part === "." || part === "..");
-var kinds = /* @__PURE__ */ new Set(["article-journal", "book", "thesis", "article", "dataset", "software", "webpage", "report", "chapter", "legislation", "document", "artwork", "image"]);
+var kinds = new Set(SOURCE_TYPE_IDS);
 var versions = /* @__PURE__ */ new Set(["version of record", "accepted manuscript", "author preprint", "preprint", "repository dissertation", "dataset", "software release"]);
 var integrityStates = /* @__PURE__ */ new Set(["retracted", "corrected", "expression of concern"]);
 var locationKinds = /* @__PURE__ */ new Set(["publisher", "repository", "pdf", "preprint", "status", "full-text", "library"]);
@@ -21092,9 +21103,9 @@ function normalizeRecord(input) {
     const short = cleanText(author?.short);
     const suffix = cleanText(author?.suffix);
     const id = cleanText(author?.id);
-    return literal ? [{ literal, ...short && { short } }] : family ? [{ family, ...given && { given }, ...suffix && { suffix }, ...id && { id } }] : [];
+    return literal ? [{ literal, ...short && { short } }] : family ? [{ family, ...given && { given }, ...suffix && { suffix }, ...short && { short }, ...id && { id } }] : [];
   });
-  const authors = people(input.authors), editors = people(input.editors), translators = people(input.translators);
+  const authors = people(input.authors), editors = people(input.editors), translators = people(input.translators), directors = people(input.directors);
   const locations = array(input.locations).flatMap((location2) => {
     const url = httpsURL(location2?.url);
     const provider = cleanText(location2?.provider);
@@ -21129,11 +21140,11 @@ function normalizeRecord(input) {
   const optional = ["inlineAuthor", "jurisdiction", "number", "session", "legalCitation"];
   const originalIssued = dateParts(input.originalIssued);
   const state = ["resolved", "partial", "unresolved"].includes(input.state) ? input.state : "unresolved";
-  const textFields = ["containerTitle", "publisher", "volume", "issue", "pages", "articleNumber", "edition", "publisherPlace", "containerAbbreviation", "apaTitle", "original", "note", "citationText", "unresolvedText", "releaseVersion", "medium", "dimensions", "holdingInstitution", "accession", "platform", "rightsHolder", "creatorAttribution", "displayDate"];
+  const textFields = ["containerTitle", "publisher", "volume", "issue", "pages", "articleNumber", "edition", "publisherPlace", "containerAbbreviation", "apaTitle", "original", "note", "citationText", "unresolvedText", "releaseVersion", "medium", "dimensions", "holdingInstitution", "accession", "platform", "rightsHolder", "creatorAttribution", "displayDate", "description"];
   return {
     id: input.id.trim(),
     type: kinds.has(input.type) ? input.type : "document",
-    state: title ? state : state === "partial" && citationParts.length ? "partial" : "unresolved",
+    state: title || input.type === "personal_communication" && authors.length ? state : state === "partial" && citationParts.length ? "partial" : "unresolved",
     ...input.license && cleanText(input.license.name) && {
       license: { name: cleanText(input.license.name), url: httpsURL(input.license.url) }
     },
@@ -21151,6 +21162,7 @@ function normalizeRecord(input) {
     authors,
     ...editors.length && { editors },
     ...translators.length && { translators },
+    ...directors.length && { directors },
     identifiers: [...identifiers.values()],
     locations,
     provenance,
@@ -21161,6 +21173,8 @@ function normalizeRecord(input) {
     ...Array.isArray(input.listAnnotationParts) && { listAnnotationParts: normalizeTextParts(input.listAnnotationParts) },
     ...Object.fromEntries(optional.map((field) => [field, cleanText(input[field])]).filter(([, value]) => value)),
     issued: dateParts(input.issued),
+    ...dateParts(input.accessed) && { accessed: dateParts(input.accessed) },
+    ...dateParts(input.updated) && { updated: dateParts(input.updated) },
     ...originalIssued && { originalIssued },
     online: dateParts(input.online),
     print: dateParts(input.print),
@@ -21211,11 +21225,14 @@ function toCSL(record) {
     author: record.authors.map(({ id: id2, short, ...author }) => author),
     ...record.editors?.length && { editor: record.editors.map(({ id: id2, short, ...person }) => person) },
     ...record.translators?.length && { translator: record.translators.map(({ id: id2, short, ...person }) => person) },
+    ...record.directors?.length && { director: record.directors.map(({ id: id2, short, ...person }) => person) },
+    ...record.accessed && { accessed: date(record.accessed) },
+    ...record.type === "personal_communication" && record.medium && { genre: record.medium },
     jurisdiction: record.jurisdiction,
     number: record.number,
     "original-date": date(record.originalIssued),
     "container-title": record.containerTitle && cslTitle(record.containerTitle, record.containerTitleParts),
-    publisher: record.publisher,
+    publisher: record.publisher || (["motion_picture", "song"].includes(record.type) ? record.platform : void 0),
     "publisher-place": record.publisherPlace,
     volume: record.volume,
     issue: record.issue,
@@ -21246,7 +21263,7 @@ function normalizeImportLimits(overrides = {}) {
 }
 
 // src/csl-json.mjs
-var types3 = { "article-journal": "article-journal", book: "book", chapter: "chapter", report: "report", thesis: "thesis", webpage: "webpage", dataset: "dataset", software: "software", "paper-conference": "article" };
+var types3 = { personal_communication: "personal_communication", motion_picture: "motion_picture", song: "song", "article-journal": "article-journal", book: "book", chapter: "chapter", report: "report", thesis: "thesis", webpage: "webpage", dataset: "dataset", software: "software", "paper-conference": "article" };
 function fromCSLJSON(input, { recordId, limits: overrides } = {}) {
   const limits = normalizeImportLimits(overrides), diagnostics = [];
   if (JSON.stringify(input)?.length > limits.recordCharacters) throw new RangeError("Selected metadata exceeds the record limit.");
@@ -21345,12 +21362,12 @@ function fromCSLJSON(input, { recordId, limits: overrides } = {}) {
   if (text2("URL") && !url) warn("csl-url-review-required", "URL");
   if (url && !/\/(?:users|groups)\/\d+\/items\//.test(new URL(url).pathname)) identifiers.push({ scheme: "url", value: url });
   else if (url) warn("csl-manager-address-omitted", "URL");
-  const authors = people("author"), editors = people("editor"), translators = people("translator");
-  for (const field of ["container-author", "collection-editor", "recipient", "interviewer", "composer", "director", "illustrator"]) if (item[field]?.length) warn("csl-creator-role-review-required", field);
+  const authors = people("author"), editors = people("editor"), translators = people("translator"), directors = people("director");
+  for (const field of ["container-author", "collection-editor", "recipient", "interviewer", "composer", "illustrator"]) if (item[field]?.length) warn("csl-creator-role-review-required", field);
   const title = plain("title"), containerTitle = plain("container-title");
-  if (!title || title.length > limits.titleCharacters) throw new TypeError("Use a nonempty bounded bibliographic title.");
+  if (!title && item.type !== "personal_communication" || title.length > limits.titleCharacters) throw new TypeError("Use a nonempty bounded bibliographic title.");
   if (!Object.hasOwn(types3, item.type)) warn("csl-type-review-required", "type");
-  if (!authors.length && !editors.length) warn("csl-missing-creator", "author");
+  if (!authors.length && !editors.length && !directors.length) warn("csl-missing-creator", "author");
   const sourceDates = item.issued?.["date-parts"];
   const renderedDates = Array.isArray(sourceDates) && sourceDates.length && sourceDates.every((parts) => cslDateParts(parts)) ? sourceDates.map((parts) => parts.join("-")).join("\u2013") : "";
   const literalDate = issued ? "" : typeof item.issued?.literal === "string" ? item.issued.literal.trim() : renderedDates ? (item.issued?.circa ? "circa " : "") + renderedDates + (item.issued?.season ? " (season " + String(item.issued.season) + ")" : "") : "";
@@ -21365,6 +21382,7 @@ function fromCSLJSON(input, { recordId, limits: overrides } = {}) {
     authors,
     editors,
     translators,
+    directors,
     issued,
     originalIssued,
     displayDate: literalDate,
@@ -21377,6 +21395,8 @@ function fromCSLJSON(input, { recordId, limits: overrides } = {}) {
     articleNumber: text2("article-number"),
     edition: typeof item.edition === "number" ? String(item.edition) : text2("edition"),
     releaseVersion: text2("version"),
+    medium: text2("medium") || (item.type === "personal_communication" ? text2("genre") : ""),
+    accessed: date("accessed"),
     state: diagnostics.length ? "partial" : "resolved",
     provenance: [{ provider: "CSL-JSON", note: "Selected bibliographic snapshot; identifiers have not been independently verified." }]
   });
@@ -22234,7 +22254,7 @@ function exportBibliography(cache, { format: format9 = "csl-json" } = {}) {
   const records = [...readCache(cache).byId.values()], diagnostics = [];
   const warn = (record, code, field) => diagnostics.push({ code, recordId: record.id, ...field && { field } });
   const items = records.map((record) => {
-    if (record.state === "unresolved" || !record.title) warn(record, "export-incomplete-record");
+    if (record.state === "unresolved" || !record.title && record.type !== "personal_communication") warn(record, "export-incomplete-record");
     if (record.citationParts?.length || record.citationText) warn(record, "export-custom-reference-omitted", "citationParts");
     const csl = toCSL(record);
     delete csl.note;
@@ -22250,7 +22270,7 @@ function exportBibliography(cache, { format: format9 = "csl-json" } = {}) {
   else if (format9 === "bibtex") text2 = items.map(({ record: r, csl: c }) => {
     const type2 = bibTypes[r.type] || "misc";
     if (type2 === "misc") warn(r, "export-type-fallback", "type");
-    for (const [field, value] of [["translator", r.translators?.length], ["version", r.releaseVersion], ["original-date", r.originalIssued], ["issued", r.displayDate], ["PMID", c.PMID], ["PMCID", c.PMCID], ["medium", r.medium], ["archive", r.holdingInstitution], ["number", r.number]]) if (value) warn(r, "export-field-omitted", field);
+    for (const [field, value] of [["director", r.directors?.length], ["translator", r.translators?.length], ["version", r.releaseVersion], ["original-date", r.originalIssued], ["issued", r.displayDate], ["PMID", c.PMID], ["PMCID", c.PMCID], ["medium", r.medium], ["archive", r.holdingInstitution], ["number", r.number]]) if (value) warn(r, "export-field-omitted", field);
     if (r.authors.length && r.editors?.length) warn(r, "export-creator-role-reader-dependent", "editor");
     const people = (list6) => list6?.map(name2).join(" and ");
     const fields2 = {
@@ -22292,7 +22312,7 @@ ${Object.entries(fields2).filter(([, v]) => v !== void 0 && v !== "").map(([key,
     for (const person of r.authors) add7("AU", person.literal || [person.family, person.given].filter(Boolean).join(", "));
     for (const person of r.editors || []) add7(r.type === "book" ? "A3" : "A2", person.literal || [person.family, person.given].filter(Boolean).join(", "));
     if ([...r.authors, ...r.editors || []].some((p) => p.literal || p.suffix)) warn(r, "export-creator-structure-reader-dependent", "creators");
-    for (const [field, value] of [["translator", r.translators?.length], ["original-date", r.originalIssued], ["version", r.releaseVersion], ["PMID", c.PMID], ["PMCID", c.PMCID], ["medium", r.medium], ["archive", r.holdingInstitution], ["number", r.number]]) if (value) warn(r, "export-field-omitted", field);
+    for (const [field, value] of [["director", r.directors?.length], ["translator", r.translators?.length], ["original-date", r.originalIssued], ["version", r.releaseVersion], ["PMID", c.PMID], ["PMCID", c.PMCID], ["medium", r.medium], ["archive", r.holdingInstitution], ["number", r.number]]) if (value) warn(r, "export-field-omitted", field);
     add7(r.issued?.length > 1 ? "Y1" : "PY", r.issued?.join("/") || r.displayDate);
     add7(r.type === "chapter" ? "T2" : "JO", r.containerTitle);
     add7("PB", r.publisher);

@@ -19,7 +19,7 @@ export function exportBibliography(cache,{format='csl-json'}={}){
  const records=[...readCache(cache).byId.values()],diagnostics=[];
  const warn=(record,code,field)=>diagnostics.push({code,recordId:record.id,...(field&&{field})});
  const items=records.map(record=>{
-  if(record.state==='unresolved'||!record.title)warn(record,'export-incomplete-record');
+  if(record.state==='unresolved'||!record.title&&record.type!=='personal_communication')warn(record,'export-incomplete-record');
   if(record.citationParts?.length||record.citationText)warn(record,'export-custom-reference-omitted','citationParts');
   const csl=toCSL(record);
   // Do not export editorial notes, generic contributor comments, abstracts or provenance.
@@ -35,7 +35,7 @@ export function exportBibliography(cache,{format='csl-json'}={}){
  else if(format==='bibtex')text=items.map(({record:r,csl:c})=>{
   const type=bibTypes[r.type]||'misc';
   if(type==='misc')warn(r,'export-type-fallback','type');
-  for(const [field,value] of [['translator',r.translators?.length],['version',r.releaseVersion],['original-date',r.originalIssued],['issued',r.displayDate],['PMID',c.PMID],['PMCID',c.PMCID],['medium',r.medium],['archive',r.holdingInstitution],['number',r.number]])if(value)warn(r,'export-field-omitted',field);
+  for(const [field,value] of [['director',r.directors?.length],['translator',r.translators?.length],['version',r.releaseVersion],['original-date',r.originalIssued],['issued',r.displayDate],['PMID',c.PMID],['PMCID',c.PMCID],['medium',r.medium],['archive',r.holdingInstitution],['number',r.number]])if(value)warn(r,'export-field-omitted',field);
   if(r.authors.length&&r.editors?.length)warn(r,'export-creator-role-reader-dependent','editor');
   const people=list=>list?.map(name).join(' and ');
   const fields={title:`{${tex(r.title)}}`,author:people(r.authors),editor:people(r.editors),
@@ -53,7 +53,7 @@ export function exportBibliography(cache,{format='csl-json'}={}){
   for(const person of r.authors)add('AU',person.literal||[person.family,person.given].filter(Boolean).join(', '));
   for(const person of r.editors||[])add(r.type==='book'?'A3':'A2',person.literal||[person.family,person.given].filter(Boolean).join(', '));
   if([...r.authors,...(r.editors||[])].some(p=>p.literal||p.suffix))warn(r,'export-creator-structure-reader-dependent','creators');
-  for(const [field,value] of [['translator',r.translators?.length],['original-date',r.originalIssued],['version',r.releaseVersion],['PMID',c.PMID],['PMCID',c.PMCID],['medium',r.medium],['archive',r.holdingInstitution],['number',r.number]])if(value)warn(r,'export-field-omitted',field);
+  for(const [field,value] of [['director',r.directors?.length],['translator',r.translators?.length],['original-date',r.originalIssued],['version',r.releaseVersion],['PMID',c.PMID],['PMCID',c.PMCID],['medium',r.medium],['archive',r.holdingInstitution],['number',r.number]])if(value)warn(r,'export-field-omitted',field);
   add(r.issued?.length>1?'Y1':'PY',r.issued?.join('/')||r.displayDate);add(r.type==='chapter'?'T2':'JO',r.containerTitle);add('PB',r.publisher);add('CY',r.publisherPlace);add('VL',r.volume);add('IS',r.issue);add('ET',r.edition);
   // A range only when both endpoints are unambiguous; e-locators remain a single SP.
   const pages=r.pages||r.articleNumber,range=/^(\d+)\s*[-–—]\s*(\d+)$/.exec(pages);

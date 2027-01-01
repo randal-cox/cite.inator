@@ -2,7 +2,7 @@
 import {parseFragment} from 'parse5';
 import {normalizeRecord,normalizeIdentifier,dateParts,httpsURL} from './records.mjs';
 import {normalizeImportLimits} from './import-limits.mjs';
-const types={'article-journal':'article-journal',book:'book',chapter:'chapter',report:'report',thesis:'thesis',webpage:'webpage',dataset:'dataset',software:'software','paper-conference':'article'};
+const types={personal_communication:'personal_communication',motion_picture:'motion_picture',song:'song','article-journal':'article-journal',book:'book',chapter:'chapter',report:'report',thesis:'thesis',webpage:'webpage',dataset:'dataset',software:'software','paper-conference':'article'};
 export function fromCSLJSON(input,{recordId,limits:overrides}={}){
  const limits=normalizeImportLimits(overrides),diagnostics=[];
  if(JSON.stringify(input)?.length>limits.recordCharacters)throw new RangeError('Selected metadata exceeds the record limit.');
@@ -55,20 +55,20 @@ export function fromCSLJSON(input,{recordId,limits:overrides}={}){
  if(text('URL')&&!url)warn('csl-url-review-required','URL');
  if(url&&!/\/(?:users|groups)\/\d+\/items\//.test(new URL(url).pathname))identifiers.push({scheme:'url',value:url});
  else if(url)warn('csl-manager-address-omitted','URL');
- const authors=people('author'),editors=people('editor'),translators=people('translator');
- for(const field of ['container-author','collection-editor','recipient','interviewer','composer','director','illustrator'])if(item[field]?.length)warn('csl-creator-role-review-required',field);
+ const authors=people('author'),editors=people('editor'),translators=people('translator'),directors=people('director');
+ for(const field of ['container-author','collection-editor','recipient','interviewer','composer','illustrator'])if(item[field]?.length)warn('csl-creator-role-review-required',field);
  const title=plain('title'),containerTitle=plain('container-title');
- if(!title||title.length>limits.titleCharacters)throw new TypeError('Use a nonempty bounded bibliographic title.');
+ if((!title&&item.type!=='personal_communication')||title.length>limits.titleCharacters)throw new TypeError('Use a nonempty bounded bibliographic title.');
  if(!Object.hasOwn(types,item.type))warn('csl-type-review-required','type');
- if(!authors.length&&!editors.length)warn('csl-missing-creator','author');
+ if(!authors.length&&!editors.length&&!directors.length)warn('csl-missing-creator','author');
  const sourceDates=item.issued?.['date-parts'];
  const renderedDates=Array.isArray(sourceDates)&&sourceDates.length&&sourceDates.every(parts=>cslDateParts(parts))?sourceDates.map(parts=>parts.join('-')).join('–'):'';
  const literalDate=issued?'':typeof item.issued?.literal==='string'?item.issued.literal.trim():renderedDates?(item.issued?.circa?'circa ':'')+renderedDates+(item.issued?.season?' (season '+String(item.issued.season)+')':''):'';
  if(issued&&item.issued?.literal)warn('csl-date-review-required','issued');
  if(!issued&&!literalDate)warn('csl-missing-date','issued');
- const record=normalizeRecord({id:recordId,type:Object.hasOwn(types,item.type)?types[item.type]:'document',title,containerTitle,...titleFormatting,authors,editors,translators,issued,originalIssued,displayDate:literalDate,identifiers,
+ const record=normalizeRecord({id:recordId,type:Object.hasOwn(types,item.type)?types[item.type]:'document',title,containerTitle,...titleFormatting,authors,editors,translators,directors,issued,originalIssued,displayDate:literalDate,identifiers,
   publisher:text('publisher'),publisherPlace:text('publisher-place'),volume:text('volume'),issue:text('issue'),pages:text('page'),articleNumber:text('article-number'),edition:typeof item.edition==='number'?String(item.edition):text('edition'),
-  releaseVersion:text('version'),state:diagnostics.length?'partial':'resolved',provenance:[{provider:'CSL-JSON',note:'Selected bibliographic snapshot; identifiers have not been independently verified.'}]});
+  releaseVersion:text('version'),medium:text('medium')||(item.type==='personal_communication'?text('genre'):''),accessed:date('accessed'),state:diagnostics.length?'partial':'resolved',provenance:[{provider:'CSL-JSON',note:'Selected bibliographic snapshot; identifiers have not been independently verified.'}]});
  if(JSON.stringify(record).length>limits.recordCharacters)throw new RangeError('Converted metadata exceeds the record limit.');
  return {schema:'citation-inator.metadata-proposal.v1',record,diagnostics,requiresReview:diagnostics.length>0};
 }

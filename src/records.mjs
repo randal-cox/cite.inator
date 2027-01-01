@@ -1,3 +1,4 @@
+import {SOURCE_TYPE_IDS} from './source-types.mjs';
 import {normalizeTitleParts,cslTitle} from './title-parts.mjs';
 export const CACHE_SCHEMA = "citation-inator.cache.v1";
 export const DAY = 86_400_000;
@@ -7,7 +8,7 @@ export const normalizeTags = value => [...new Set((Array.isArray(value) ? value 
   .filter(tag => typeof tag === "string" && /^[a-z0-9][a-z0-9-]{0,63}$/.test(tag)))];
 const stableId = /^[a-z0-9][a-z0-9.-]{0,159}$/;
 const doi = value => /^10\.\d{4,9}\/[^\s\u0000-\u001f\u007f<>{}]+$/iu.test(value) && !value.split("/").some(part => part === "." || part === "..");
-const kinds = new Set(["article-journal", "book", "thesis", "article", "dataset", "software", "webpage", "report", "chapter", "legislation", "document", "artwork", "image"]);
+const kinds = new Set(SOURCE_TYPE_IDS);
 const versions = new Set(["version of record", "accepted manuscript", "author preprint", "preprint", "repository dissertation", "dataset", "software release"]);
 const integrityStates = new Set(["retracted", "corrected", "expression of concern"]);
 const locationKinds = new Set(["publisher", "repository", "pdf", "preprint", "status", "full-text", "library"]);
@@ -182,9 +183,9 @@ export function normalizeRecord(input) {
     const short = cleanText(author?.short);
     const suffix = cleanText(author?.suffix);
     const id = cleanText(author?.id);
-    return literal ? [{ literal, ...(short && { short }) }] : family ? [{ family, ...(given && { given }), ...(suffix && { suffix }), ...(id && { id }) }] : [];
+    return literal ? [{ literal, ...(short && { short }) }] : family ? [{ family, ...(given && { given }), ...(suffix && { suffix }), ...(short && { short }), ...(id && { id }) }] : [];
   });
-  const authors=people(input.authors),editors=people(input.editors),translators=people(input.translators);
+  const authors=people(input.authors),editors=people(input.editors),translators=people(input.translators),directors=people(input.directors);
   const locations = array(input.locations).flatMap(location => {
     const url = httpsURL(location?.url);
     const provider = cleanText(location?.provider);
@@ -214,11 +215,11 @@ export function normalizeRecord(input) {
   const optional = ["inlineAuthor", "jurisdiction", "number", "session", "legalCitation"];
   const originalIssued = dateParts(input.originalIssued);
   const state = ["resolved", "partial", "unresolved"].includes(input.state) ? input.state : "unresolved";
-  const textFields = ["containerTitle", "publisher", "volume", "issue", "pages", "articleNumber", "edition", "publisherPlace", "containerAbbreviation", "apaTitle", "original", "note", "citationText", "unresolvedText", "releaseVersion", "medium", "dimensions", "holdingInstitution", "accession", "platform", "rightsHolder", "creatorAttribution", "displayDate"];
+  const textFields = ["containerTitle", "publisher", "volume", "issue", "pages", "articleNumber", "edition", "publisherPlace", "containerAbbreviation", "apaTitle", "original", "note", "citationText", "unresolvedText", "releaseVersion", "medium", "dimensions", "holdingInstitution", "accession", "platform", "rightsHolder", "creatorAttribution", "displayDate", "description"];
   return {
     id: input.id.trim(),
     type: kinds.has(input.type) ? input.type : "document",
-    state: title ? state : state === "partial" && citationParts.length ? "partial" : "unresolved",
+    state: (title || input.type === "personal_communication" && authors.length) ? state : state === "partial" && citationParts.length ? "partial" : "unresolved",
     ...(input.license && cleanText(input.license.name) && {
       license: { name: cleanText(input.license.name), url: httpsURL(input.license.url) }
     }),
@@ -228,7 +229,7 @@ export function normalizeRecord(input) {
         return name && role ? [{ name, role }] : [];
       })
     }),
-    title, ...Object.fromEntries(["title","containerTitle"].flatMap(field=>{const parts=normalizeTitleParts(input[field+"Parts"],cleanText(input[field]));return parts.length?[[field+"Parts",parts]]:[];})), authors, ...(editors.length && {editors}), ...(translators.length && {translators}), identifiers: [...identifiers.values()], locations, provenance,
+    title, ...Object.fromEntries(["title","containerTitle"].flatMap(field=>{const parts=normalizeTitleParts(input[field+"Parts"],cleanText(input[field]));return parts.length?[[field+"Parts",parts]]:[];})), authors, ...(editors.length && {editors}), ...(translators.length && {translators}), ...(directors.length && {directors}), identifiers: [...identifiers.values()], locations, provenance,
     ...(Array.isArray(input.tags) && { tags: normalizeTags(input.tags) }),
     ...(relatedIdentifiers.length && { relatedIdentifiers }),
     citationParts,
@@ -236,6 +237,8 @@ export function normalizeRecord(input) {
     ...(Array.isArray(input.listAnnotationParts) && { listAnnotationParts: normalizeTextParts(input.listAnnotationParts) }),
     ...Object.fromEntries(optional.map(field => [field, cleanText(input[field])]).filter(([, value]) => value)),
     issued: dateParts(input.issued),
+    ...(dateParts(input.accessed)&&{accessed:dateParts(input.accessed)}),
+    ...(dateParts(input.updated)&&{updated:dateParts(input.updated)}),
     ...(originalIssued && { originalIssued }),
     online: dateParts(input.online),
     print: dateParts(input.print),
@@ -284,8 +287,11 @@ export function toCSL(record) {
     author: record.authors.map(({ id, short, ...author }) => author),
     ...(record.editors?.length && {editor:record.editors.map(({id,short,...person})=>person)}),
     ...(record.translators?.length && {translator:record.translators.map(({id,short,...person})=>person)}),
+    ...(record.directors?.length&&{director:record.directors.map(({id,short,...person})=>person)}),
+    ...(record.accessed&&{accessed:date(record.accessed)}),
+    ...(record.type==='personal_communication'&&record.medium&&{genre:record.medium}),
     jurisdiction: record.jurisdiction, number: record.number,
-    "original-date": date(record.originalIssued), "container-title": record.containerTitle && cslTitle(record.containerTitle,record.containerTitleParts), publisher: record.publisher, "publisher-place":record.publisherPlace,
+    "original-date": date(record.originalIssued), "container-title": record.containerTitle && cslTitle(record.containerTitle,record.containerTitleParts), publisher: record.publisher || (["motion_picture","song"].includes(record.type)?record.platform:undefined), "publisher-place":record.publisherPlace,
     volume: record.volume, issue: record.issue, page: record.pages || record.articleNumber,
     note: [record.note, record.creatorAttribution && "Creator attribution: " + record.creatorAttribution, ...(record.contributors || []).map(person => person.role + ": " + person.name)].filter(Boolean).join(" · "),
     medium: record.medium, dimensions: record.dimensions, archive: record.holdingInstitution,

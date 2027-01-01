@@ -354,7 +354,8 @@
       "platform": "",
       "rightsHolder": "",
       "creatorAttribution": "",
-      "displayDate": ""
+      "displayDate": "",
+      "description": ""
     },
     {
       "id": "synthetic-long",
@@ -717,7 +718,8 @@
       "platform": "",
       "rightsHolder": "",
       "creatorAttribution": "",
-      "displayDate": ""
+      "displayDate": "",
+      "description": ""
     }
   ]
 }

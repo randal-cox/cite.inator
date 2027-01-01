@@ -75,7 +75,8 @@ const cache = {
       "platform": "",
       "rightsHolder": "",
       "creatorAttribution": "",
-      "displayDate": ""
+      "displayDate": "",
+      "description": ""
     },
     {
       "id": "harbor-index",
@@ -132,7 +133,8 @@ const cache = {
       "platform": "",
       "rightsHolder": "",
       "creatorAttribution": "",
-      "displayDate": ""
+      "displayDate": "",
+      "description": ""
     },
     {
       "id": "harbor-artwork",
@@ -206,7 +208,8 @@ const cache = {
       "platform": "",
       "rightsHolder": "Example artist",
       "creatorAttribution": "Attributed to",
-      "displayDate": "1830/34"
+      "displayDate": "1830/34",
+      "description": ""
     }
   ]
 };

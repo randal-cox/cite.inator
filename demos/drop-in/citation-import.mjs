@@ -1,4 +1,4 @@
-/*! cite-inator import v0.6.3 | MIT | See THIRD_PARTY_LICENSES.txt */
+/*! cite-inator import v0.7.0-preview.0 | MIT | See THIRD_PARTY_LICENSES.txt */
 
 // src/import-opaque.mjs
 function normalizeOpaqueRanges(source, opaque = []) {
@@ -33,6 +33,21 @@ function maskOpaqueRanges(source, opaque) {
   return text + source.slice(cursor);
 }
 
+// src/source-types.mjs
+var SOURCE_TYPE_IDS = Object.freeze(["article-journal", "book", "thesis", "article", "dataset", "software", "webpage", "report", "chapter", "legislation", "document", "artwork", "image", "personal_communication", "motion_picture", "song"]);
+var aliases = Object.freeze({ communication: "personal_communication", video: "motion_picture", audio: "song", web: "webpage" });
+function sourceType(value) {
+  const type = aliases[value] || value;
+  return SOURCE_TYPE_IDS.includes(type) ? type : null;
+}
+var MEDIA_SOURCE_TYPES = Object.freeze(["motion_picture", "song"]);
+var SOURCE_FORM_TYPES = Object.freeze([
+  { id: "communication", label: "Personal communication", recordType: "personal_communication" },
+  { id: "webpage", label: "Website", recordType: "webpage" },
+  { id: "video", label: "Video", recordType: "motion_picture" },
+  { id: "audio", label: "Audio", recordType: "song" }
+].map(Object.freeze));
+
 // src/title-parts.mjs
 function normalizeTitleParts(parts, title) {
   if (!Array.isArray(parts) || !parts.length) return [];
@@ -52,7 +67,7 @@ var cleanText = (value) => typeof value === "string" ? value.trim() : "";
 var normalizeTags = (value) => [...new Set((Array.isArray(value) ? value : []).filter((tag) => typeof tag === "string" && /^[a-z0-9][a-z0-9-]{0,63}$/.test(tag)))];
 var stableId = /^[a-z0-9][a-z0-9.-]{0,159}$/;
 var doi = (value) => /^10\.\d{4,9}\/[^\s\u0000-\u001f\u007f<>{}]+$/iu.test(value) && !value.split("/").some((part) => part === "." || part === "..");
-var kinds = /* @__PURE__ */ new Set(["article-journal", "book", "thesis", "article", "dataset", "software", "webpage", "report", "chapter", "legislation", "document", "artwork", "image"]);
+var kinds = new Set(SOURCE_TYPE_IDS);
 var versions = /* @__PURE__ */ new Set(["version of record", "accepted manuscript", "author preprint", "preprint", "repository dissertation", "dataset", "software release"]);
 var integrityStates = /* @__PURE__ */ new Set(["retracted", "corrected", "expression of concern"]);
 var locationKinds = /* @__PURE__ */ new Set(["publisher", "repository", "pdf", "preprint", "status", "full-text", "library"]);
@@ -214,9 +229,9 @@ function normalizeRecord(input) {
     const short = cleanText(author?.short);
     const suffix = cleanText(author?.suffix);
     const id = cleanText(author?.id);
-    return literal ? [{ literal, ...short && { short } }] : family ? [{ family, ...given && { given }, ...suffix && { suffix }, ...id && { id } }] : [];
+    return literal ? [{ literal, ...short && { short } }] : family ? [{ family, ...given && { given }, ...suffix && { suffix }, ...short && { short }, ...id && { id } }] : [];
   });
-  const authors2 = people(input.authors), editors = people(input.editors), translators = people(input.translators);
+  const authors2 = people(input.authors), editors = people(input.editors), translators = people(input.translators), directors = people(input.directors);
   const locations = array(input.locations).flatMap((location) => {
     const url = httpsURL(location?.url);
     const provider = cleanText(location?.provider);
@@ -251,17 +266,17 @@ function normalizeRecord(input) {
   const optional = ["inlineAuthor", "jurisdiction", "number", "session", "legalCitation"];
   const originalIssued = dateParts(input.originalIssued);
   const state = ["resolved", "partial", "unresolved"].includes(input.state) ? input.state : "unresolved";
-  const textFields = ["containerTitle", "publisher", "volume", "issue", "pages", "articleNumber", "edition", "publisherPlace", "containerAbbreviation", "apaTitle", "original", "note", "citationText", "unresolvedText", "releaseVersion", "medium", "dimensions", "holdingInstitution", "accession", "platform", "rightsHolder", "creatorAttribution", "displayDate"];
+  const textFields2 = ["containerTitle", "publisher", "volume", "issue", "pages", "articleNumber", "edition", "publisherPlace", "containerAbbreviation", "apaTitle", "original", "note", "citationText", "unresolvedText", "releaseVersion", "medium", "dimensions", "holdingInstitution", "accession", "platform", "rightsHolder", "creatorAttribution", "displayDate", "description"];
   return {
     id: input.id.trim(),
     type: kinds.has(input.type) ? input.type : "document",
-    state: title ? state : state === "partial" && citationParts.length ? "partial" : "unresolved",
+    state: title || input.type === "personal_communication" && authors2.length ? state : state === "partial" && citationParts.length ? "partial" : "unresolved",
     ...input.license && cleanText(input.license.name) && {
       license: { name: cleanText(input.license.name), url: httpsURL(input.license.url) }
     },
     ...Array.isArray(input.contributors) && {
-      contributors: input.contributors.flatMap((person) => {
-        const name2 = cleanText(person?.name), role = cleanText(person?.role);
+      contributors: input.contributors.flatMap((person2) => {
+        const name2 = cleanText(person2?.name), role = cleanText(person2?.role);
         return name2 && role ? [{ name: name2, role }] : [];
       })
     },
@@ -273,6 +288,7 @@ function normalizeRecord(input) {
     authors: authors2,
     ...editors.length && { editors },
     ...translators.length && { translators },
+    ...directors.length && { directors },
     identifiers: [...identifiers.values()],
     locations,
     provenance,
@@ -283,6 +299,8 @@ function normalizeRecord(input) {
     ...Array.isArray(input.listAnnotationParts) && { listAnnotationParts: normalizeTextParts(input.listAnnotationParts) },
     ...Object.fromEntries(optional.map((field) => [field, cleanText(input[field])]).filter(([, value]) => value)),
     issued: dateParts(input.issued),
+    ...dateParts(input.accessed) && { accessed: dateParts(input.accessed) },
+    ...dateParts(input.updated) && { updated: dateParts(input.updated) },
     ...originalIssued && { originalIssued },
     online: dateParts(input.online),
     print: dateParts(input.print),
@@ -299,7 +317,7 @@ function normalizeRecord(input) {
       ...input.abstract.kind === "excerpt" && { kind: "excerpt" },
       ...httpsURL(input.abstract.url) && { url: httpsURL(input.abstract.url) }
     } : null,
-    ...Object.fromEntries(textFields.map((field) => [field, cleanText(input[field])]))
+    ...Object.fromEntries(textFields2.map((field) => [field, cleanText(input[field])]))
   };
 }
 function readCache(input) {
@@ -8202,7 +8220,7 @@ function parseFragment(fragmentContext, html, options) {
 // package.json
 var package_default = {
   name: "cite-inator",
-  version: "0.6.3",
+  version: "0.7.0-preview.0",
   description: "Portable citations, endnotes, and source inspection",
   type: "module",
   license: "MIT",
@@ -8241,7 +8259,11 @@ var package_default = {
     "./zotero-browser": "./dist/citation-manager.mjs",
     "./bibliography": "./src/bibliography-export.mjs",
     "./library": "./src/library-tools.mjs",
-    "./library-browser": "./dist/citation-library.mjs"
+    "./library-browser": "./dist/citation-library.mjs",
+    "./sources": "./src/source-authoring.mjs",
+    "./sources-browser": "./dist/citation-sources.mjs",
+    "./source-dialog": "./src/source-dialog.mjs",
+    "./sources.css": "./dist/citation-sources.css"
   },
   bin: {
     "cite-inator": "./scripts/compile.mjs",
@@ -8269,7 +8291,9 @@ var package_default = {
     "dist/citation-compiler.mjs",
     "dist/citation-manager.mjs",
     "dist/citation-library.mjs",
-    "scripts/library-workflow-example.mjs"
+    "scripts/library-workflow-example.mjs",
+    "dist/citation-sources.mjs",
+    "dist/citation-sources.css"
   ],
   scripts: {
     quality: "node scripts/quality.mjs run quick",
@@ -9592,6 +9616,123 @@ function parseReferences(entries, options = {}) {
   return { schema: "citation-inator.import-references.v1", entries: entries.map((text) => parseReference(text, options)) };
 }
 
+// src/source-fields.mjs
+var SOURCE_FIELDS = /* @__PURE__ */ new Set(["type", "person", "organization", "director", "director-literal", "title", "date", "url", "site", "platform", "description", "accessed", "updated", "medium"]);
+var INLINE_SOURCE_FIELDS = new Set([...SOURCE_FIELDS].filter((field) => field !== "medium"));
+var REPEATED_SOURCE_FIELDS = /* @__PURE__ */ new Set(["person", "organization", "director", "director-literal"]);
+var textFields = { title: "title", site: "containerTitle", platform: "platform", description: "description", medium: "medium" };
+function sourceDate(value) {
+  if (typeof value !== "string" || !/^\d{4}(?:-\d{2}(?:-\d{2})?)?$/.test(value)) throw new TypeError("Use a source date as YYYY, YYYY-MM or YYYY-MM-DD.");
+  const date2 = dateParts(value.split("-").map(Number));
+  if (!date2) throw new TypeError("Use a real source date.");
+  return date2;
+}
+function person(value) {
+  if (typeof value !== "string" || !value.trim() || value.length > 1e3) throw new TypeError("Supply a name.");
+  const parts = value.split(",").map((x2) => x2.trim());
+  if (parts.length > 3 || !parts[0]) throw new TypeError("Use Family, Given for a person name.");
+  return parts.length === 1 ? { literal: parts[0] } : { family: parts[0], ...parts[1] && { given: parts[1] }, ...parts[2] && { suffix: parts[2] } };
+}
+function sourceFieldValue(field, value) {
+  if (!SOURCE_FIELDS.has(field) || typeof value !== "string" || !value.trim() || value.length > 8192) throw new TypeError("Supply a valid source field.");
+  value = value.trim();
+  if (field === "type") {
+    const type = sourceType(value);
+    if (!type) throw new TypeError("Choose a supported source type.");
+    return type;
+  }
+  if (["date", "accessed", "updated"].includes(field)) return sourceDate(value);
+  if (field === "url") {
+    const url = httpsURL(value);
+    if (!url) throw new TypeError("Use an HTTPS source URL.");
+    return url;
+  }
+  if (["person", "director"].includes(field)) return person(value);
+  if (["organization", "director-literal"].includes(field)) return { literal: value };
+  return value;
+}
+function sourceRecordFields(fields) {
+  const result = {};
+  for (const [field, raw] of Object.entries(fields)) {
+    const values = REPEATED_SOURCE_FIELDS.has(field) ? Array.isArray(raw) ? raw : [raw] : [raw];
+    if (values.length > 100) throw new RangeError("Use at most 100 creators.");
+    for (const rawValue of values) {
+      const value = sourceFieldValue(field, rawValue);
+      if (field === "type") result.type = value;
+      else if (field === "date") result.issued = value;
+      else if (["accessed", "updated"].includes(field)) result[field] = value;
+      else if (field === "url") result.identifiers = [{ scheme: "url", value }];
+      else if (["person", "organization"].includes(field)) (result.authors ||= []).push(value);
+      else if (["director", "director-literal"].includes(field)) (result.directors ||= []).push(value);
+      else result[textFields[field]] = value;
+    }
+  }
+  return result;
+}
+function replacePrimaryURL(prior = [], replacement = []) {
+  const first = prior.findIndex((id) => id.scheme === "url");
+  return first < 0 ? [...prior, ...replacement] : prior.flatMap((id, index) => index === first ? replacement : [id]);
+}
+function applySourceDeclarations(blocks2, index) {
+  const declarations = /* @__PURE__ */ new Map();
+  for (const token of blocks2.flat()) for (const item of token.items || []) {
+    if (!item.sourceFields) continue;
+    const canonical = canonicalIdentifierKey(item.identifier);
+    const bound = item.identifier.scheme === "local" ? index.byId.get(item.identifier.value) : index.byIdentifier.get(canonical);
+    const key = bound ? "local:" + bound.id : canonical, prior = declarations.get(key) || {};
+    const normalized = sourceRecordFields(item.sourceFields);
+    if (item.sourceCreatorOrder?.length) normalized.authors = item.sourceCreatorOrder.map(({ field, value }) => sourceFieldValue(field, value));
+    for (const [field, value] of Object.entries(normalized)) {
+      if (Object.hasOwn(prior, field) && JSON.stringify(prior[field]) !== JSON.stringify(value)) throw new TypeError(`Conflicting ${field} declarations for ${item.identifier.value}.`);
+      prior[field] = value;
+    }
+    declarations.set(key, prior);
+  }
+  for (const [key, supplied] of declarations) {
+    const identifier = normalizeIdentifier(key);
+    const base = identifier.scheme === "local" ? index.byId.get(identifier.value) : index.byIdentifier.get(key);
+    const type = supplied.type || base?.type;
+    if (!type) throw new TypeError(`Supply type: for the new source ${identifier.value}.`);
+    const input = { ...base, ...supplied, type, id: base?.id || (identifier.scheme === "local" ? identifier.value : localRecordId("source", key)), state: "resolved" };
+    if (supplied.identifiers) input.identifiers = replacePrimaryURL(base?.identifiers, supplied.identifiers);
+    if (identifier.scheme !== "local" && !input.identifiers?.some((id) => canonicalIdentifierKey(id) === key)) input.identifiers = [...input.identifiers || [], identifier];
+    if (type === "personal_communication" && !input.authors?.length) throw new TypeError(`Name the person for ${input.id}.`);
+    if (type !== "personal_communication" && !input.title?.trim()) throw new TypeError(`Give ${input.id} a title.`);
+    const changed = Object.keys(supplied).filter((field) => JSON.stringify(base?.[field]) !== JSON.stringify(input[field]));
+    if (changed.length) input.provenance = [...base?.provenance || [], { provider: "Document author", note: JSON.stringify({ sourceDeclaration: supplied, prior: Object.fromEntries(changed.map((field) => [field, base?.[field] ?? null])) }) }];
+    const record = normalizeRecord(input);
+    if (record.state === "unresolved") throw new TypeError(`Complete source ${record.id}.`);
+    for (const id of record.identifiers) {
+      const owner = index.byIdentifier.get(canonicalIdentifierKey(id));
+      if (owner && owner.id !== record.id) throw new TypeError(`Source identifier already belongs to ${owner.id}.`);
+    }
+    index.byId.set(record.id, record);
+    for (const [key2, owner] of index.byIdentifier) if (owner.id === record.id) index.byIdentifier.delete(key2);
+    for (const id of record.identifiers) index.byIdentifier.set(canonicalIdentifierKey(id), record);
+  }
+}
+function seconds(value) {
+  if (!/^(?:\d+:){0,2}\d+(?:\.\d{1,3})?$/.test(value)) throw new TypeError("Use seconds, MM:SS or HH:MM:SS for a media time.");
+  const parts = value.split(":").map(Number);
+  if (parts.length > 1 && parts.at(-1) >= 60 || parts.length === 3 && parts[1] >= 60) throw new TypeError("Minutes and seconds after a colon must be below 60.");
+  const total = parts.reduce((sum, value2) => sum * 60 + value2, 0);
+  if (!Number.isFinite(total) || !Number.isSafeInteger(Math.round(total * 1e3))) throw new RangeError("Media time is too large.");
+  return total;
+}
+function timeLabel(value) {
+  const millis = Math.round(value * 1e3), total = Math.floor(millis / 1e3), hours = Math.floor(total / 3600), minutes = Math.floor(total / 60) % 60;
+  const tail = String(total % 60).padStart(2, "0") + (millis % 1e3 ? "." + String(millis % 1e3).padStart(3, "0").replace(/0+$/, "") : "");
+  return hours ? `${hours}:${String(minutes).padStart(2, "0")}:${tail}` : `${String(Math.floor(total / 60)).padStart(2, "0")}:${tail}`;
+}
+function parseSourceTime(value) {
+  if (typeof value !== "string" || value.length > 80) throw new TypeError("Supply a media time or range.");
+  const parts = value.trim().split(/\s*(?:–|—|\.\.|-)\s*/);
+  if (parts.length < 1 || parts.length > 2 || parts.some((x2) => !x2)) throw new TypeError("Use one media time or a start\u2013end range.");
+  const startSeconds = seconds(parts[0]), endSeconds = parts.length === 2 ? seconds(parts[1]) : void 0;
+  if (endSeconds !== void 0 && endSeconds <= startSeconds) throw new TypeError("The end time must follow the start time.");
+  return { startSeconds, ...endSeconds !== void 0 && { endSeconds }, label: timeLabel(startSeconds) + (endSeconds !== void 0 ? "\u2013" + timeLabel(endSeconds) : "") };
+}
+
 // src/author-fields.mjs
 var authorFields = /* @__PURE__ */ new Set(["original-year", "edition-year", "reference", "attribution", "display-date", "medium", "dimensions", "institution", "accession", "rights", "photographer", "uploader", "pdf", "read-url", "access", "checked"]);
 var recordFields = { "original-year": "originalIssued", "edition-year": "issued", attribution: "creatorAttribution", "display-date": "displayDate", medium: "medium", dimensions: "dimensions", institution: "holdingInstitution", accession: "accession" };
@@ -9637,7 +9778,7 @@ function applyAuthorFields(blocks2, index, { suffixScope }) {
     }
     if (fields.rights) next.license = { name: fields.rights };
     const contributors = ["photographer", "uploader"].filter((key) => fields[key]).map((role) => ({ role, name: fields[role] }));
-    if (contributors.length) next.contributors = [...(prior.contributors || []).filter((person) => !fields[person.role]), ...contributors];
+    if (contributors.length) next.contributors = [...(prior.contributors || []).filter((person2) => !fields[person2.role]), ...contributors];
     if ((fields.access || fields.checked) && !fields.pdf && !fields["read-url"]) throw new TypeError(`access: and checked: need pdf: or read-url: for ${id}.`);
     const locations = ["pdf", "read-url"].filter((key) => fields[key]).map((key) => {
       if (key === "pdf" && !fields.checked) throw new TypeError(`Supply checked:YYYY-MM-DD with pdf: for ${id}.`);
@@ -9668,7 +9809,7 @@ var CITATION_OPTION_POLICIES = Object.freeze(Object.fromEntries([
   ["cue", policy("recompute", "editor")],
   ["comment", policy("review", "source")],
   ["unresolved", policy("replace-fallback", "source")],
-  ...[.../* @__PURE__ */ new Set(["locator", "label", "prefix", "tags", ...authorFields])].map((name2) => [name2, policy("review", "source")])
+  ...[.../* @__PURE__ */ new Set(["locator", "time", "label", "prefix", "tags", ...authorFields, ...INLINE_SOURCE_FIELDS])].map((name2) => [name2, policy("review", "source")])
 ]));
 
 // src/tag-declarations.mjs
@@ -10170,6 +10311,8 @@ function parseItem(text) {
   let markerTags;
   const affixes = {};
   const authored = {};
+  const sourceFields = {}, sourceCreatorOrder = [];
+  let sourceTime;
   let formSpecified = false;
   let isolated = false;
   for (const option of options) {
@@ -10210,6 +10353,26 @@ function parseItem(text) {
       if (!raw || Object.hasOwn(affixes, field) || raw.startsWith('"') && !quoted) return null;
       affixes[field] = unescape(quoted ? quoted[1] : raw).trim();
       if (!affixes[field]) return null;
+    } else if (option.startsWith("time:")) {
+      const raw = option.slice(5).trim(), quoted = /^"((?:\\.|[^"\\])*)"$/.exec(raw);
+      if (sourceTime || raw.startsWith('"') && !quoted) return null;
+      try {
+        sourceTime = parseSourceTime(unescape(quoted ? quoted[1] : raw));
+      } catch {
+        return null;
+      }
+    } else if (INLINE_SOURCE_FIELDS.has(option.slice(0, option.indexOf(":")))) {
+      const colon = option.indexOf(":"), field = option.slice(0, colon), raw = option.slice(colon + 1).trim(), quoted = /^"((?:\\.|[^"\\])*)"$/.exec(raw);
+      if (raw.startsWith('"') && !quoted || !REPEATED_SOURCE_FIELDS.has(field) && Object.hasOwn(sourceFields, field)) return null;
+      const value = unescape(quoted ? quoted[1] : raw);
+      try {
+        sourceFieldValue(field, value);
+      } catch {
+        return null;
+      }
+      if (REPEATED_SOURCE_FIELDS.has(field)) (sourceFields[field] ||= []).push(value);
+      else sourceFields[field] = value;
+      if (["person", "organization"].includes(field)) sourceCreatorOrder.push({ field, value });
     } else if (authorFields.has(option.slice(0, option.indexOf(":")))) {
       const colon = option.indexOf(":"), field = option.slice(0, colon), raw = option.slice(colon + 1).trim();
       const quoted = /^"((?:\\.|[^"\\])*)"$/.exec(raw);
@@ -10220,7 +10383,8 @@ function parseItem(text) {
     } else if (option && !hint) hint = unescape(option);
     else return null;
   }
-  return { identifier, form, label, hint, ...unresolvedText !== void 0 && { unresolvedText }, ...Object.keys(authored).length && { authorFields: authored }, ...editorNote !== void 0 && { editorNote }, ...markerTags !== void 0 && { markerTags }, ...isolated && { isolated }, ...affixes };
+  if (sourceTime && affixes.locator) return null;
+  return { identifier, form, label, hint, ...sourceTime && { time: sourceTime, locator: sourceTime.label, locatorKind: "timestamp" }, ...Object.keys(sourceFields).length && { sourceFields, sourceCreatorOrder }, ...unresolvedText !== void 0 && { unresolvedText }, ...Object.keys(authored).length && { authorFields: authored }, ...editorNote !== void 0 && { editorNote }, ...markerTags !== void 0 && { markerTags }, ...isolated && { isolated }, ...affixes };
 }
 function validateKeyword(citationKeyword) {
   if (typeof citationKeyword !== "string" || !/^[a-z][a-z0-9-]{0,31}$/.test(citationKeyword)) {
@@ -10404,7 +10568,7 @@ var name = (author) => author.literal || author.family;
 var citationAuthors = (record) => record.authors.length ? record.authors : record.type === "book" ? record.editors || [] : [];
 var editorOnly = (record) => record.type === "book" && !record.authors.length && Boolean(record.editors?.length);
 var joinPeople = (values, last = "and") => values.length < 2 ? values[0] || "" : values.length === 2 ? values[0] + " " + last + " " + values[1] : values.slice(0, -1).join(", ") + ", " + last + " " + values.at(-1);
-var roleNames = (people) => joinPeople(people.map((person) => fullAuthorName(person)));
+var roleNames = (people) => joinPeople(people.map((person2) => fullAuthorName(person2)));
 var editionText = (value) => /^\d+$/.test(value) ? value + ([11, 12, 13].includes(Number(value) % 100) ? "th" : { 1: "st", 2: "nd", 3: "rd" }[Number(value) % 10] || "th") + " ed." : /\bed(?:ition)?\.?$/i.test(value) ? value : value + " ed.";
 var sortName = (record) => (record.type === "legislation" ? record.title : citationAuthors(record).map(name).join("")) || record.title || record.original;
 var compare = (a, b2) => {
@@ -10600,12 +10764,12 @@ function styledBibliography(record, suffix, style) {
     addTitle("title");
     add(`${/[.?!]$/.test(title) ? "" : "."}${!names.length ? ` (${year4}).` : ""} `);
     if (record.translators?.length) {
-      const translated = record.translators.map((person) => person.literal || [person.given && `${initials2(person.given)}.`, person.family].filter(Boolean).join(" "));
+      const translated = record.translators.map((person2) => person2.literal || [person2.given && `${initials2(person2.given)}.`, person2.family].filter(Boolean).join(" "));
       add(`(${joinPeople(translated, "&")}, Trans.). `);
     }
     add("In ");
     if (record.editors?.length) {
-      const names2 = record.editors.map((person) => person.literal || [person.given && `${initials2(person.given)}.`, person.family].filter(Boolean).join(" "));
+      const names2 = record.editors.map((person2) => person2.literal || [person2.given && `${initials2(person2.given)}.`, person2.family].filter(Boolean).join(" "));
       add(`${joinPeople(names2, "&")} (${names2.length === 1 ? "Ed." : "Eds."}), `);
     }
     addTitle("containerTitle", "italic");
@@ -10634,7 +10798,7 @@ function styledBibliography(record, suffix, style) {
     add(".");
   } else {
     addTitle("title", "italic");
-    const apaRoleNames = (people) => joinPeople(people.map((person) => person.literal || [person.given && `${initials2(person.given)}.`, person.family].filter(Boolean).join(" ")), "&");
+    const apaRoleNames = (people) => joinPeople(people.map((person2) => person2.literal || [person2.given && `${initials2(person2.given)}.`, person2.family].filter(Boolean).join(" ")), "&");
     const titleDetails = apa ? [
       !editorOnly(record) && record.editors?.length && `${apaRoleNames(record.editors)}, ${record.editors.length === 1 ? "Ed." : "Eds."}`,
       record.translators?.length && `${apaRoleNames(record.translators)}, Trans.`,
@@ -10917,6 +11081,7 @@ function compileBlocks(blocks2, cache, {
   const structuredPrefix = `citation_${namespace.length}-${namespace}`;
   const part = (names) => `class="${partClassNames(classPrefix, names).join(" ")}" data-citation-part="${names}"${prefixAttribute}`;
   const index = readCache(cache);
+  applySourceDeclarations(blocks2, index);
   applyAuthorFields(blocks2, index, { suffixScope });
   const used = /* @__PURE__ */ new Map();
   const diagnostics = [];
@@ -10976,6 +11141,7 @@ function compileBlocks(blocks2, cache, {
           }
           record = missing.get(key);
         }
+        if (item.time && record.state !== "unresolved" && !["motion_picture", "song"].includes(record.type)) throw new TypeError("Use time: only with a video or audio source.");
         if (record.state === "unresolved" || provisionalCue(record, item) || record.state !== "resolved" && (item.unresolvedText || record.unresolvedText)) diagnostics.push({ state: "unresolved", code: provisionalCue(record, item) || item.unresolvedText || record.unresolvedText ? "citation-unresolved-placeholder" : "citation-unresolved", identifier: key, ...provisionalCue(record, item) || item.unresolvedText || record.unresolvedText ? { recordId: record.id, original: provisionalCue(record, item) || item.unresolvedText || record.unresolvedText } : {} });
         if ((record.editors?.length || record.translators?.length) && !["apa", "chicago-author-date"].includes(citationStyle) && !used.has(record.id)) diagnostics.push({ state: "review", code: "citation-creator-role-style-review-required", recordId: record.id, citationStyle });
         if (!used.has(record.id)) used.set(record.id, { record, occurrences: [], suffix: "" });
@@ -11102,6 +11268,7 @@ function compileBlocks(blocks2, cache, {
     items: token.items.map((item) => ({
       recordId: item.entry.record.id,
       identifier: canonicalIdentifierKey(item.identifier),
+      ...item.time && { time: { startSeconds: item.time.startSeconds, ...item.time.endSeconds !== void 0 && { endSeconds: item.time.endSeconds } } },
       state: item.entry.record.state !== "resolved" && (provisionalCue(item.entry.record, item) || item.unresolvedText || item.entry.record.unresolvedText) ? "unresolved" : item.entry.record.state,
       text: provisionalCue(item.entry.record, item) ? inlineText(item.entry, item, citationStyle, reprintYear, messages) : item.entry.record.state !== "resolved" && (item.unresolvedText || item.entry.record.unresolvedText) ? item.unresolvedText || item.entry.record.unresolvedText : inlineText(item.entry, { form: "parenthetical" }, citationStyle, reprintYear, messages).replace(/\s+/g, " ").trim(),
       anchorId: item.occurrence,
@@ -14422,7 +14589,7 @@ function processImportRequest(input) {
     if (ids.has(record.id)) continue;
     if (!identifiers.length && !(allocation?.records || [...records, ...originalPlan.placeholderRecords]).some((source2) => source2.id === record.id))
       continue;
-    const aliases = record.identifiers.filter(
+    const aliases2 = record.identifiers.filter(
       (identifier) => owners.has(canonicalIdentifierKey(identifier))
     );
     const next = normalizeRecord({
@@ -14430,7 +14597,7 @@ function processImportRequest(input) {
       identifiers,
       provenance: [
         ...record.provenance,
-        ...aliases.map((identifier) => ({
+        ...aliases2.map((identifier) => ({
           provider: "Import review",
           note: "Accepted identifier " + canonicalIdentifierKey(identifier) + " is shared with " + owners.get(canonicalIdentifierKey(identifier)) + ". Source record retained separately."
         }))

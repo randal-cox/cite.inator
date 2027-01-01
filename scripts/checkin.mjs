@@ -46,10 +46,10 @@ try {
     ["dist/citation-inspector.css", "demos/drop-in/citation-inspector.css"],
     ["dist/citation-inspector.mjs", "demos/drop-in/citation-inspector.mjs"],
     ["dist/citation-tools.mjs", "demos/drop-in/citation-tools.mjs"],
-    ...["citation-library.mjs","citation-manager.mjs","citation-compiler.mjs","citation-import.mjs","citation-import-files.mjs","citation-pdf.worker.mjs"].map(name=>["dist/"+name,"demos/drop-in/"+name]),
+    ...["citation-sources.css","citation-sources.mjs","citation-library.mjs","citation-manager.mjs","citation-compiler.mjs","citation-import.mjs","citation-import-files.mjs","citation-pdf.worker.mjs"].map(name=>["dist/"+name,"demos/drop-in/"+name]),
     ["dist/THIRD_PARTY_LICENSES.txt", "demos/drop-in/THIRD_PARTY_LICENSES.txt"],
     ["CITATION.cff", "demos/drop-in/CITATION.cff"],
-    ...["library-maintenance.md", "zotero.md", "authoring.md", "integration.md", "reader-access.md", "media-support.md", "article-tools.md", "citation-styles.md", "import-api.md", "naming-migration.md", "notation-migration.md"].map(name => ["docs/" + name, "demos/drop-in/" + name])
+    ...["source-authoring.md", "library-maintenance.md", "zotero.md", "authoring.md", "integration.md", "reader-access.md", "media-support.md", "article-tools.md", "citation-styles.md", "import-api.md", "naming-migration.md", "notation-migration.md"].map(name => ["docs/" + name, "demos/drop-in/" + name])
   ]) {
     if (await read(source) !== await read(copy)) fail(copy + " differs from " + source + ". Run npm run build.");
   }

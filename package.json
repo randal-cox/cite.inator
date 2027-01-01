@@ -1,6 +1,6 @@
 {
   "name": "cite-inator",
-  "version": "0.6.3",
+  "version": "0.7.0-preview.0",
   "description": "Portable citations, endnotes, and source inspection",
   "type": "module",
   "license": "MIT",
@@ -39,7 +39,11 @@
     "./zotero-browser": "./dist/citation-manager.mjs",
     "./bibliography": "./src/bibliography-export.mjs",
     "./library": "./src/library-tools.mjs",
-    "./library-browser": "./dist/citation-library.mjs"
+    "./library-browser": "./dist/citation-library.mjs",
+    "./sources": "./src/source-authoring.mjs",
+    "./sources-browser": "./dist/citation-sources.mjs",
+    "./source-dialog": "./src/source-dialog.mjs",
+    "./sources.css": "./dist/citation-sources.css"
   },
   "bin": {
     "cite-inator": "./scripts/compile.mjs",
@@ -67,7 +71,9 @@
     "dist/citation-compiler.mjs",
     "dist/citation-manager.mjs",
     "dist/citation-library.mjs",
-    "scripts/library-workflow-example.mjs"
+    "scripts/library-workflow-example.mjs",
+    "dist/citation-sources.mjs",
+    "dist/citation-sources.css"
   ],
   "scripts": {
     "quality": "node scripts/quality.mjs run quick",

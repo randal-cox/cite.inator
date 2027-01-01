@@ -9,6 +9,17 @@ function normalizeImportLimits(overrides = {}) {
   return Object.freeze({ ...IMPORT_LIMITS, ...overrides });
 }
 
+// src/source-types.mjs
+var SOURCE_TYPE_IDS = Object.freeze(["article-journal", "book", "thesis", "article", "dataset", "software", "webpage", "report", "chapter", "legislation", "document", "artwork", "image", "personal_communication", "motion_picture", "song"]);
+var aliases = Object.freeze({ communication: "personal_communication", video: "motion_picture", audio: "song", web: "webpage" });
+var MEDIA_SOURCE_TYPES = Object.freeze(["motion_picture", "song"]);
+var SOURCE_FORM_TYPES = Object.freeze([
+  { id: "communication", label: "Personal communication", recordType: "personal_communication" },
+  { id: "webpage", label: "Website", recordType: "webpage" },
+  { id: "video", label: "Video", recordType: "motion_picture" },
+  { id: "audio", label: "Audio", recordType: "song" }
+].map(Object.freeze));
+
 // src/title-parts.mjs
 function normalizeTitleParts(parts, title) {
   if (!Array.isArray(parts) || !parts.length) return [];
@@ -22,7 +33,7 @@ var cleanText = (value) => typeof value === "string" ? value.trim() : "";
 var normalizeTags = (value) => [...new Set((Array.isArray(value) ? value : []).filter((tag) => typeof tag === "string" && /^[a-z0-9][a-z0-9-]{0,63}$/.test(tag)))];
 var stableId = /^[a-z0-9][a-z0-9.-]{0,159}$/;
 var doi = (value) => /^10\.\d{4,9}\/[^\s\u0000-\u001f\u007f<>{}]+$/iu.test(value) && !value.split("/").some((part) => part === "." || part === "..");
-var kinds = /* @__PURE__ */ new Set(["article-journal", "book", "thesis", "article", "dataset", "software", "webpage", "report", "chapter", "legislation", "document", "artwork", "image"]);
+var kinds = new Set(SOURCE_TYPE_IDS);
 var versions = /* @__PURE__ */ new Set(["version of record", "accepted manuscript", "author preprint", "preprint", "repository dissertation", "dataset", "software release"]);
 var integrityStates = /* @__PURE__ */ new Set(["retracted", "corrected", "expression of concern"]);
 var locationKinds = /* @__PURE__ */ new Set(["publisher", "repository", "pdf", "preprint", "status", "full-text", "library"]);
@@ -166,9 +177,9 @@ function normalizeRecord(input) {
     const short = cleanText(author?.short);
     const suffix = cleanText(author?.suffix);
     const id = cleanText(author?.id);
-    return literal ? [{ literal, ...short && { short } }] : family ? [{ family, ...given && { given }, ...suffix && { suffix }, ...id && { id } }] : [];
+    return literal ? [{ literal, ...short && { short } }] : family ? [{ family, ...given && { given }, ...suffix && { suffix }, ...short && { short }, ...id && { id } }] : [];
   });
-  const authors = people(input.authors), editors = people(input.editors), translators = people(input.translators);
+  const authors = people(input.authors), editors = people(input.editors), translators = people(input.translators), directors = people(input.directors);
   const locations = array(input.locations).flatMap((location) => {
     const url = httpsURL(location?.url);
     const provider = cleanText(location?.provider);
@@ -203,11 +214,11 @@ function normalizeRecord(input) {
   const optional = ["inlineAuthor", "jurisdiction", "number", "session", "legalCitation"];
   const originalIssued = dateParts(input.originalIssued);
   const state = ["resolved", "partial", "unresolved"].includes(input.state) ? input.state : "unresolved";
-  const textFields = ["containerTitle", "publisher", "volume", "issue", "pages", "articleNumber", "edition", "publisherPlace", "containerAbbreviation", "apaTitle", "original", "note", "citationText", "unresolvedText", "releaseVersion", "medium", "dimensions", "holdingInstitution", "accession", "platform", "rightsHolder", "creatorAttribution", "displayDate"];
+  const textFields = ["containerTitle", "publisher", "volume", "issue", "pages", "articleNumber", "edition", "publisherPlace", "containerAbbreviation", "apaTitle", "original", "note", "citationText", "unresolvedText", "releaseVersion", "medium", "dimensions", "holdingInstitution", "accession", "platform", "rightsHolder", "creatorAttribution", "displayDate", "description"];
   return {
     id: input.id.trim(),
     type: kinds.has(input.type) ? input.type : "document",
-    state: title ? state : state === "partial" && citationParts.length ? "partial" : "unresolved",
+    state: title || input.type === "personal_communication" && authors.length ? state : state === "partial" && citationParts.length ? "partial" : "unresolved",
     ...input.license && cleanText(input.license.name) && {
       license: { name: cleanText(input.license.name), url: httpsURL(input.license.url) }
     },
@@ -225,6 +236,7 @@ function normalizeRecord(input) {
     authors,
     ...editors.length && { editors },
     ...translators.length && { translators },
+    ...directors.length && { directors },
     identifiers: [...identifiers.values()],
     locations,
     provenance,
@@ -235,6 +247,8 @@ function normalizeRecord(input) {
     ...Array.isArray(input.listAnnotationParts) && { listAnnotationParts: normalizeTextParts(input.listAnnotationParts) },
     ...Object.fromEntries(optional.map((field) => [field, cleanText(input[field])]).filter(([, value]) => value)),
     issued: dateParts(input.issued),
+    ...dateParts(input.accessed) && { accessed: dateParts(input.accessed) },
+    ...dateParts(input.updated) && { updated: dateParts(input.updated) },
     ...originalIssued && { originalIssued },
     online: dateParts(input.online),
     print: dateParts(input.print),
