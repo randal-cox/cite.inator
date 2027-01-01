@@ -59,3 +59,7 @@ The single macOS trial [53186383569](https://github.com/randal-cox/cite.inator/a
 GitHub prominence is independently complete: documentation-only main commit `60179494201e9995231e41d46acd7777e8135b80`, verified through GitHub’s default README, with a linked full-width existing screenshot, large website CTA, Guide/Playground/Import links and repository description/homepage. Published library tags/artifacts are unchanged.
 
 The failed macOS runner trial was reverted to the original Ubuntu build configuration without dispatching again. The [concrete timing-policy proposal](../proposals/hosted-import-timing.md) offers a one-line250→500ms smoke-guard change for Randal’s explicit decision; it is not applied. Otherwise publication remains deferred behind a separately scoped performance repair.
+
+### Timing-policy acceptance
+
+Randal explicitly approved the prepared250→500ms smoke-test proposal in this thread. Applied only that assertion change; both APIs,40,000-character runs, child isolation, warm-up, source/output checks and8-second timeout are retained. Serial test execution and original Ubuntu Pages runner remain. Re-run the relevant test and complete workflow before claiming deployment.

@@ -1,6 +1,6 @@
 # Decision: hosted importer smoke-test timing
 
-**Proposal only; no threshold changed and no publication bypassed.** Randal authorized Masthead website publication. All local 475 units, full browser/learning flows, independent reader review and Draft Chromium/WebKit candidate acceptance pass. The required hosted workflow fails only `test/import-backslashes.test.mjs` against its existing 250ms per-API budget.
+**Approved by Randal in this thread; applying the single smoke-guard change. No other assertion or publication gate is bypassed.** Randal authorized Masthead website publication. All local 475 units, full browser/learning flows, independent reader review and Draft Chromium/WebKit candidate acceptance pass. The required hosted workflow fails only `test/import-backslashes.test.mjs` against its existing 250ms per-API budget.
 
 | Hosted run | Execution | Failing measurement |
 | --- | --- | --- |
@@ -12,9 +12,9 @@ The same test passes locally, including on Node 22.13.0. These are wall-clock re
 
 ## Concrete proposed change
 
-If Randal approves, change only the CI smoke guard from 250ms to 500ms in the assertion at the end of `test/import-backslashes.test.mjs`. Keep both public APIs, input size, child-process isolation, warm-up, exact-source regressions and 8-second process timeout. A reviewable one-line diff is prepared in `.inator/proposals/hosted-import-timing-500.patch` but has not been applied. Retain serial tests and return the Pages build runner to its original Ubuntu platform after the unsuccessful macOS trial.
+Randal approved changing only the CI smoke guard from 250ms to 500ms in the assertion at the end of `test/import-backslashes.test.mjs`. Keep both public APIs, input size, child-process isolation, warm-up, exact-source regressions and 8-second process timeout. A reviewable one-line diff is prepared in `.inator/proposals/hosted-import-timing-500.patch` and the same one-line change is now applied. Retain serial tests and return the Pages build runner to its original Ubuntu platform after the unsuccessful macOS trial.
 
-This explicitly relaxes that smoke-test gate; it is not a performance improvement. The [accepted issue 99 report](https://github.com/randal-cox/cite.inator/blob/codex/cite-0.6-zotero/docs/quality/2026-12-23/import-backslashes-99.md) still records 58/101ms medians on the measured local environment versus the original 1,162/2,327ms, and preserves the unmet 50ms/roughly-linear target. Those former measured medians exceed 500ms, but no new hosted assay of the former code is claimed. If approved, verify the unchanged output tests and complete the entire Pages workflow with the revised guard; do not call it published before live verification.
+This explicitly relaxes that smoke-test gate; it is not a performance improvement. The [accepted issue 99 report](https://github.com/randal-cox/cite.inator/blob/codex/cite-0.6-zotero/docs/quality/2026-12-23/import-backslashes-99.md) still records 58/101ms medians on the measured local environment versus the original 1,162/2,327ms, and preserves the unmet 50ms/roughly-linear target. Those former measured medians exceed 500ms, but no new hosted assay of the former code is claimed. Verify the unchanged output tests and complete the entire Pages workflow with the revised guard; do not call it published before live verification.
 
 ## Alternative
 
