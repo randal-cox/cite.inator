@@ -22,13 +22,16 @@
 
 - Adopt unmodified Masthead 0.0.1 for the learning website navigation, footer and citation/license/credits pages. Preserve full-width tools, public routes and offline downloads; website source `7163eff` is published and live-verified after complete Pages checks; published library artifacts are unchanged.
 
-- Preserve the focused editor and caret through open shadow roots when a citation panel opens on hover. Click and keyboard opening still focus the panel heading (draft214).
-
 - Add an explicit experimental model-input projection: host-selected context and sources, an unchanged captured claim, and assessment provenance bound to the exact messages/model/prompt. Host authorization and real provider integration remain pending.
 
 - Add experimental revision-bound citation review records and an actual-draft/Commons rehearsal with explicitly simulated assessments and human actions. Share the existing annotation source ranges without changing their behavior; source tools and copied bundles remain synchronized. Host adoption, complete paragraph coverage, provider activation and release remain pending.
 
 - Add an experimental host-owned material projection/view contract and synthetic Commons revision-store rehearsal for owner review. Package exports, browser bundles and existing reader surfaces are unchanged; host integration and release remain pending.
+
+## 0.6.3 — 1 January 2027
+
+- Preserve the focused editor and caret through open shadow roots when a citation panel opens on hover. Click and keyboard opening still focus the panel heading (draft214).
+- Published at `6edbb7eeb70c96e75d2c227ee43cfbce0e638cc8` after full checks, independent reviews and explicit maintainer approval. All five public archives/checksums match; Draft/Docs notified for upgrade.
 
 ## 0.6.2 — 23 December 2026
 
