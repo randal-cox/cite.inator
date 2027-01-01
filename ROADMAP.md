@@ -23,9 +23,9 @@ Version 0.4.0 is released and its final files are verified by draft.inator with 
 
 Milestone [0.5.0 — Developer learning and live demos](docs/milestones/0.5.0.md) is complete: public examples/Guide, clean downloads, worked editor integration and UI translation. The [feature/example matrix](docs/learning-coverage.md) maps the delivered features. The 0.5.1 correction is released with its own [publication receipt](docs/milestones/0.5.1.md#publication-receipt). The portable-library scope of [0.6.0](docs/milestones/0.6.0.md) is released; its [Zotero plan](docs/plans/zotero-integration.md) retains the separate host acceptance follow-ups below. Stable 0.4.0 artifacts remain unchanged.
 
-## 0.7 — More sources: survey and design
+## 0.7 — More sources: implementation
 
-Randal selected [0.7.0](docs/milestones/0.7.0.md) for broader source support and requested a multi-system survey before implementation. The [discussion draft](docs/design/source-types-0.7.md) proposes personal communication first, then webpage and timed video/audio, shared portable semantics for dialogs/tags and an explicit type/style/export matrix. Source declaration syntax and optional CSL-processor integration remain discussion decisions. This is design, not a new runtime capability. Zotero connection stays a separate later milestone.
+Randal accepted the survey direction and authorized a dedicated loop. The [0.7 pointer](docs/milestones/0.7.0.md) leads to the authoritative isolated implementation record on `codex/more-sources-070`, based on released0.6.3. The first source/tag/dialog slice is committed, verified and independently reviewed. Optional standard formatting is next; a permissive processor has passed bounded probes, with caller-supplied style/locale data preserving the current dependency constraint. Host adoption and final release acceptance remain separate. Zotero connection stays a later milestone.
 
 ## Proposed next releases
 
