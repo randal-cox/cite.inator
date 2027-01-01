@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Preserve the active editor and caret through open shadow roots when a citation panel opens on hover. Click and keyboard opening still focus the panel heading.
+
 ## 0.6.2 — 23 December 2026
 
 - Scan each backslash run once during importer marker protection, preserving source spans. Randal accepted the measured performance improvement as sufficient for issue99; the original timing target remains unmet because of a known Markdown dependency cost.

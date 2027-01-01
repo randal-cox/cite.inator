@@ -731,7 +731,8 @@ class CitationInspector extends HTMLElement {
     } else {
       // Keeping the pane in the top layer avoids clipping and z-index conflicts.
       this.#dialog.setAttribute("popover", "manual");
-      const previousFocus = hover && doc.activeElement;
+      let previousFocus = hover && doc.activeElement;
+      while (previousFocus?.shadowRoot?.activeElement) previousFocus = previousFocus.shadowRoot.activeElement;
       this.#dialog.showPopover({ source: trigger });
       if (hover && this.shadowRoot.activeElement) {
         this.shadowRoot.activeElement.blur();
