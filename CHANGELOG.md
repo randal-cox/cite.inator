@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Give the GitHub README a native vector masthead, large website/Playground buttons, a concise overview and graphical Guide/Import/Download links.
+
 - Apply the maintainer-approved 500ms hosted importer smoke-test budget, retaining both APIs, inputs, process timeout and output assertions. This changes the CI guard, not importer performance.
 
 - Verify canonical pipe output from existing new-marker annotation/import writers without changing legacy reads or owned-field edits.
@@ -10,7 +12,7 @@
 
 - Run unit test files serially so timing regressions are measured without competing test workloads; existing budgets and assertions are unchanged.
 
-- Adopt unmodified Masthead 0.0.1 for the learning website navigation, footer and citation/license/credits pages. Preserve full-width tools, public routes and offline downloads; website deployment is pending maintainer acceptance.
+- Adopt unmodified Masthead 0.0.1 for the learning website navigation, footer and citation/license/credits pages. Preserve full-width tools, public routes and offline downloads; website publication is authorized and live verification follows the complete Pages checks.
 
 - Preserve the focused editor and caret through open shadow roots when a citation panel opens on hover. Click and keyboard opening still focus the panel heading (draft214).
 
