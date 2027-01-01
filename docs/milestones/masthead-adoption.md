@@ -63,3 +63,5 @@ The failed macOS runner trial was reverted to the original Ubuntu build configur
 ### Timing-policy acceptance
 
 Randal explicitly approved the prepared250→500ms smoke-test proposal in this thread. Applied only that assertion change; both APIs,40,000-character runs, child isolation, warm-up, source/output checks and8-second timeout are retained. Serial test execution and original Ubuntu Pages runner remain. Re-run the relevant test and complete workflow before claiming deployment.
+
+The approved-guard run [53191478015](https://github.com/randal-cox/cite.inator/actions/runs/53191478015) passed unit tests, build, full reader/browser checks, learning workflows and bibliography review, then exposed a Linux portability defect in responsive screenshot output (`/private/tmp` does not exist). Replaced that Mac-specific output prefix with `join(tmpdir(), ...)`; all assertions remain unchanged. Re-run the responsive test and workflow before deployment.
