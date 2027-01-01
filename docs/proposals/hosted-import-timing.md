@@ -1,6 +1,6 @@
 # Decision: hosted importer smoke-test timing
 
-**Approved by Randal in this thread; applying the single smoke-guard change. No other assertion or publication gate is bypassed.** Randal authorized Masthead website publication. All local 475 units, full browser/learning flows, independent reader review and Draft Chromium/WebKit candidate acceptance pass. The required hosted workflow fails only `test/import-backslashes.test.mjs` against its existing 250ms per-API budget.
+**Approved by Randal in this thread; the single smoke-guard change is implemented and passed hosted CI. No other assertion or publication gate is bypassed.** Randal authorized Masthead website publication. All local 475 units, full browser/learning flows, independent reader review and Draft Chromium/WebKit candidate acceptance pass. Earlier hosted runs failed only `test/import-backslashes.test.mjs` against its existing 250ms per-API budget.
 
 | Hosted run | Execution | Failing measurement |
 | --- | --- | --- |

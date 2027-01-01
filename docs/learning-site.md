@@ -57,3 +57,7 @@ How to cite derives APA, Chicago, MLA and BibTeX from `CITATION.cff`, including 
 Each card introduction names the mechanism and where to inspect it: marker fields in Source, metadata/configuration/tools in JavaScript, or generated structure in HTML. JavaScript and pretty-printed HTML sit side by side before the download buttons; relevant disclosures open on example selection and retain the reader’s choice during edits. Metadata-driven recipes include complete cited records, with the demonstrated fields first. Everyday examples precede the Advanced group.
 
 Playground keeps Everyday, Intermediate and Advanced groups in a sidebar down to 601 px; phones use a grouped Examples disclosure. Downloads live in the toolbar with individual files and selected ZIP export. Diagnostics follows Source, flags warnings/errors, and closes when the last error resolves. HTML starts closed; JavaScript opens for Advanced examples.
+
+### Protected-main dispatch of an accepted source
+
+Keep the Pages environment branch rules. Dispatch the workflow from main with optional `source_ref`, a full lowercase40-character Git SHA. The selected source is checked out and every unit/build/browser/learning/consistency gate runs before deployment. Empty input uses the dispatch revision. `BUILD.json` names the actual source commit, which can differ from the main workflow revision. This permits the accepted website source without merging unrelated implementation into main or widening environment access.

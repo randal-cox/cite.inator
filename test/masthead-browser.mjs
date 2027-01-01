@@ -55,6 +55,7 @@ try{
    await page.goto(origin+route);await page.locator('.mast .brand img').waitFor();
    assert.equal(await page.locator('.mast img').evaluateAll(nodes=>nodes.every(n=>n.complete&&n.naturalWidth>0)),true,route+' local marks');
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`${route} ${width} ${colorScheme}`);
+   if(width<=390){const edges=await page.locator('.mast').evaluate(n=>({brand:n.querySelector('.brand').getBoundingClientRect().right,cite:n.querySelector('.cite-link').getBoundingClientRect().left}));assert(edges.brand<=edges.cite+.5,route+' tagline and citation link remain separate');}
    const menu=page.locator('.mast .menu'),summary=menu.locator(':scope>summary');await summary.click();assert(await menu.evaluate(n=>n.open));
    const bounds=await menu.locator('ul').boundingBox();assert(bounds.x>=0&&bounds.x+bounds.width<=width+.5,route+' menu stays on screen');
    await menu.locator('a').first().focus();await page.keyboard.press('Escape');assert.equal(await menu.evaluate(n=>n.open),false);assert(await summary.evaluate(n=>n===document.activeElement));

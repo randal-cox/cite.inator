@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Use “Every claim. Every source.” as the shared website tagline and single-line GitHub banner copy.
+
 - Give the GitHub README a native vector masthead, large website/Playground buttons, a concise overview and graphical Guide/Import/Download links.
 
 - Apply the maintainer-approved 500ms hosted importer smoke-test budget, retaining both APIs, inputs, process timeout and output assertions. This changes the CI guard, not importer performance.
