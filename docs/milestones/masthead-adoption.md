@@ -46,3 +46,5 @@ Initial live provenance correctly reported generated changes: three compiler/too
 Steward Agent Mail `cite-main` is canonical; Draft is `draft-editor`. Historical issue226 stays open until Draft checks the live address/commit. Send one exact publication receipt rather than duplicating GitHub communication. Final live adopter receipt remains separate from candidate acceptance.
 
 No new library tag/package release, artwork replacement, reader redesign, grammar migration, public evidence API, private corpus, inference, storage service or fleet upgrade. The separate hover-fix release candidate and [bounded work loop](../plans/cite-work-loop.md) remain independent. Native Safari/VoiceOver/physical-device testing is unverified; Draft’s WebKit result is attributed above. Shared-kit defects go upstream and are repinned.
+
+The new tagline-separation regression caught a wider Linux citation badge during run53194584793. Increased the consumer mobile reserved space from6.6rem to8rem; typography and the kit remain unchanged. Kept the geometry assertion and added actual viewport/edge diagnostics. Focused checks pass before retrying the exact source.

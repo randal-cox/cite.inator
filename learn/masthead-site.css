@@ -12,4 +12,4 @@
 /* Preserve the shared labels on narrow screens with wider system fonts. */
 @media(max-width:360px){.learning-site>.mast nav{gap:0}}
 
-@media(max-width:600px){.learning-site>.mast>.brand{max-width:calc(100% - 6.6rem)}.learning-site>.mast .brand small{white-space:normal}}
+@media(max-width:600px){.learning-site>.mast>.brand{max-width:calc(100% - 8rem)}.learning-site>.mast .brand small{white-space:normal}}
