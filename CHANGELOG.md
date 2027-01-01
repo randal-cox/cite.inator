@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add Milestones, What’s new and Report a problem to the website footer. The new Milestones page separates released features, tested unreleased repairs and planned integrations.
+
 - Introduce Cite through use cases before the Playground, preserving published example links. Add official project marks to Built with and a summary of the combined MIT/BSD/Apache license obligations, including DOMPurify’s dual-license choice. Website source `def0890` is published and live/offline-verified after all required Pages checks.
 
 - Use “Every claim. Every source.” as the shared website tagline and single-line GitHub banner copy.

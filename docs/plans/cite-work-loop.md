@@ -16,7 +16,7 @@ Randal authorized this bounded continuation loop after Masthead adoption: finish
 
 Draft's response `mail-e6fc4932-57ea-4eb6-9981-457bf13832dd`, against owner main `935f040`, confirms: hover repair awaits a tagged release; both citation block mismatches are fixed on main (not a Draft release); Randal's27 December tag decisions are recorded in Draft’s canonical [tag-language specification](https://github.com/randal-cox/draft.inator/blob/935f040/docs/tag-language.md#7-decisions). Pipes are canonical; used legacy spellings remain readable through 0.x; plain saves never rewrite; a dialog may write a new spelling with notice. Blank lines terminate shared tags by decision, while Cite 0.6.2’s baseline still accepts one. Do not call the decision an implemented Cite parser change.
 
-Draft reports its next planned release is 0.7 and supplies no 1.0 schedule. Randal’s later claim-checking gate remains in force; do not infer a date or activate inference. Fixtures and the material seam can proceed independently. No reply was requested except the eventual live Masthead commit.
+Draft0.7.0 is now published (verified against its official release); Randal reports Docs is adopting it. No1.0 schedule or new integration request is inferred. Randal’s later claim-checking gate remains in force; do not infer a date or activate inference. Fixtures and the material seam can proceed independently. No reply was requested except the eventual live Masthead commit.
 
 ## Loop rules and stopping points
 

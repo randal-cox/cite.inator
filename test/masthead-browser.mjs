@@ -16,6 +16,7 @@ for(const route of routes.filter(x=>x.endsWith('.html'))){
  const html=await readFile('site/'+route,'utf8'),doc=parse(html),prefix=route.includes('/')?'../':'./';
  assert(html.includes(rooted(masthead(site),prefix)),route+' uses unmodified shared masthead');
  assert(html.includes(rooted(footer(site),prefix)),route+' uses unmodified shared footer');
+ assert(html.includes('href="'+prefix+'milestones.html"'),route+' links to Milestones');
  let mains=0,csp=false;
  visit(doc,node=>{const attrs=Object.fromEntries((node.attrs??[]).map(a=>[a.name,a.value]));if(node.tagName==='main'){mains++;assert.equal(attrs.id,'main',route);}
   if(node.tagName==='script')assert(attrs.src,route+' has no inline script');
@@ -51,7 +52,7 @@ try{
  }
  for(const colorScheme of ['light','dark'])for(const width of [1400,820,390,320]){
   await page.emulateMedia({colorScheme});await page.setViewportSize({width,height:900});
-  for(const route of ['','playground.html','import/','import/bibliography.html','about.html','guide.html','host/','how-to-cite.html','built-with.html','license.html']){
+  for(const route of ['','playground.html','import/','import/bibliography.html','about.html','guide.html','host/','how-to-cite.html','built-with.html','license.html','milestones.html']){
    await page.goto(origin+route);await page.locator('.mast .brand img').waitFor();
    assert.equal(await page.locator('.mast img').evaluateAll(nodes=>nodes.every(n=>n.complete&&n.naturalWidth>0)),true,route+' local marks');
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`${route} ${width} ${colorScheme}`);
@@ -73,6 +74,7 @@ try{
  await page.goto(origin+'#playground');await page.locator('#result [data-ci-record]').first().waitFor();assert.equal(new URL(page.url()).pathname,'/cite.inator/playground.html');
  await page.goto(origin+'guide.html');assert.equal(await page.locator('.mast [aria-current=page]').textContent(),'Guide');
  await page.goto(origin+'about.html');assert.equal(await page.locator('.mast .menu.here').count(),1);
+ await page.goto(origin);await page.locator('.foot').getByRole('link',{name:'Milestones',exact:true}).click();assert.equal(new URL(page.url()).pathname,'/cite.inator/milestones.html');assert(await page.getByRole('heading',{name:'Milestones',exact:true}).isVisible());assert.match(await page.locator('main').textContent(),/0\.6\.2/);
  await page.goto(origin+'license.html');assert(await page.getByRole('heading',{name:'What the licenses mean together',exact:true}).isVisible());assert.match(await page.locator('main').textContent(),/MPL-2.0/);assert.match(await page.locator('main').textContent(),/Apache-2.0/);
  await page.goto(origin+'how-to-cite.html');assert.equal(await page.locator('.cite-link').getAttribute('aria-current'),'page');
  for(const [name,text] of citations(citation)){
@@ -82,5 +84,5 @@ try{
  await page.goto(origin+'built-with.html');assert.equal(await page.locator('section.use').count(),18);assert.equal(await page.locator('section.use img.logo').count(),10);assert(await page.locator('section.use img.logo').evaluateAll(nodes=>nodes.every(n=>n.complete&&n.naturalWidth>0)));await page.locator('section.use').first().locator('summary').click();assert.match(await page.locator('section.use').first().locator('pre').textContent(),/MIT License/);
  assert.match(await readFile('site/notices.txt','utf8'),/Masthead.inator \(0.0.1\)/);assert.match(await readFile('site/notices.txt','utf8'),/Mozilla Public License/);assert.deepEqual(await readFile('site/assets/licenses/dompurify-mpl.txt'),await readFile('node_modules/dompurify/LICENSE-MPL'));
  assert.deepEqual(errors,[]);assert.deepEqual(violations,[]);assert.deepEqual(remote,[]);
- console.log('Masthead PASS',browser.version(),': pinned kit;33 strict-CSP pages; shared chrome; all routes at1300/375; project-base links; 10 routes ×4 widths ×2 schemes; menus/Escape/focusout/skip/current page;4 clipboard citations; notices; no unexpected remote requests (live-route network blocked).');
+ console.log('Masthead PASS',browser.version(),': pinned kit;34 strict-CSP pages; shared chrome; all routes at1300/375; project-base links; 11 routes ×4 widths ×2 schemes; menus/Escape/focusout/skip/current page;4 clipboard citations; notices; no unexpected remote requests (live-route network blocked).');
 }finally{await browser.close();await new Promise(r=>server.close(r));}
