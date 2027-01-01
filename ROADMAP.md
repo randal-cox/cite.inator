@@ -137,3 +137,5 @@ Preview.7 now implements the cite-side composed-import seams: validated opaque s
 ## Active bounded continuation
 
 The [Cite work loop](docs/plans/cite-work-loop.md) tracks website publication, hover-fix release preparation, Commons launcher adoption, accepted tag-decision fixtures and a Docs-owned material seam. Current pinned Draft block code passes three synthetic compatibility cases; no new parser behavior or host integration is claimed.
+
+The hover-fix preparation stage is complete on isolated branch `codex/hover-focus-patch` at `6a3f67ed7845f7d606ca80306831c95ae6dd254c`, based only on released0.6.2 plus the focus repair. Its440 baseline units and12 source/copied focus cases pass; the reader bundle matches the reviewed implementation. No version, tag, release or adopter acceptance is assigned.

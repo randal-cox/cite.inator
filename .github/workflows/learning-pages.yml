@@ -12,9 +12,7 @@ concurrency:
 
 jobs:
   build:
-    # Timing regression limits were calibrated and accepted on Apple Silicon.
-    # Preserve every assertion; Linux timing failures remain in milestone evidence.
-    runs-on: macos-15
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: read
