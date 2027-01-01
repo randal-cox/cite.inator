@@ -23,6 +23,10 @@ Version 0.4.0 is released and its final files are verified by draft.inator with 
 
 Milestone [0.5.0 — Developer learning and live demos](docs/milestones/0.5.0.md) is complete: public examples/Guide, clean downloads, worked editor integration and UI translation. The [feature/example matrix](docs/learning-coverage.md) maps the delivered features. The 0.5.1 correction is released with its own [publication receipt](docs/milestones/0.5.1.md#publication-receipt). The portable-library scope of [0.6.0](docs/milestones/0.6.0.md) is released; its [Zotero plan](docs/plans/zotero-integration.md) retains the separate host acceptance follow-ups below. Stable 0.4.0 artifacts remain unchanged.
 
+## 0.7 — More sources: survey and design
+
+Randal selected [0.7.0](docs/milestones/0.7.0.md) for broader source support and requested a multi-system survey before implementation. The [discussion draft](docs/design/source-types-0.7.md) proposes personal communication first, then webpage and timed video/audio, shared portable semantics for dialogs/tags and an explicit type/style/export matrix. Source declaration syntax and optional CSL-processor integration remain discussion decisions. This is design, not a new runtime capability. Zotero connection stays a separate later milestone.
+
 ## Proposed next releases
 
 Randal prioritizes Zotero and broader source kinds (personal communications, websites, video timestamps and unusual types), with a focused form rather than a full provider taxonomy. The [next-release plan](docs/plans/next-releases.md) recommends0.6.3 focus repair →0.7 broader source types (personal communication first) →0.8 Zotero/shared-library selection/save loop. The0.6.3 hover repair is released. Feature numbers remain proposals, not publication approval. Zotero conversion already ships; host integration, source-specific formatting and UI are separate acceptance work. Claim checking and attachments belong to Docs; Randal reports PDFs, live JavaScript and images already work there. Cite retains citation metadata/link responsibilities.

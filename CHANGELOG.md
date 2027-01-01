@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Survey source-type models and editing patterns for the selected 0.7 more-sources milestone. Document proposed communication/web/media dialogs and tags; no new notation or runtime support is implemented yet.
+
 - Put Zotero and broader source types on the public Milestones list; propose a bounded release sequence for the focus repair, Zotero writing workflow, type-aware source forms and host-owned materials. No library versions or dates are assigned.
 
 - Add Milestones, What’s new and Report a problem to the website footer. The new Milestones page separates released features, tested unreleased repairs and planned integrations.
