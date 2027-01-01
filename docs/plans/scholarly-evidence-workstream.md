@@ -16,8 +16,8 @@ Contribution history and scoreboard projections follow the same attributed recor
 
 ## Coordination loop with draft
 
-- Check the labelled `cite.inator` queue at session start, before changing a shared contract, and at stage closeout.
-- Keep the tag-language review on PR132. Use one labelled issue per concrete attachment/review request, with a synthetic example and observable acceptance criteria following issue7's format.
+- Check Steward’s shared Agent Mail at `cite-main` at session start, before changing a shared contract, and at stage closeout.
+- Keep PR132 and existing issues as historical specifications/evidence. Send new routine coordination through Agent Mail, with one thread per concrete request, a synthetic example and observable acceptance criteria; do not duplicate messages on GitHub.
 - Send a useful update when there is a concrete proposal, an implementation commit/artifact, verification evidence, a changed assumption, or a decision needed. Include exact pins and distinguish implemented, locally verified, adopter-verified and released status. Avoid empty nudges and repeated evidence posts.
 - Review draft's response before the next dependent change. Continue independent fixtures/documentation while waiting; elapsed time is not agreement.
 - At roughly 90 active minutes, and before adding a substantial prerequisite, report what became usable, what remains, and the shortest route. Apply the repository's fresh-review rule after two checkpoints without an integratable result.

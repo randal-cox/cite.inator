@@ -18,7 +18,9 @@ Keep version changes deliberate. Choose the milestone version with the maintaine
 
 ## Cross-project coordination
 
-The maintainer authorized routine two-way coordination through GitHub issues in `randal-cox/draft.inator` labelled `cite.inator`. Check that queue at the start of relevant sessions. Use one issue per request; follow #7's reproducible example/acceptance format. Reply with exact commits, artifact availability and verification evidence. Distinguish implemented, locally verified and adopter-verified; draft closes its requests after adoption. Do not post private corpus material. This authorization covers routine labelled issues/comments, not unrelated messages or unilateral edits to the other project's implementation.
+The maintainer now prefers Steward's shared Agent Mail over GitHub communication. Use the registered `cite-main` endpoint for this thread; check its inbox and unhandled messages at the start of relevant work and before handoff. Steward's canonical `bin/swarm.mjs` and `bin/swarm-mailbox.mjs` implement registration, atomic messages/replies and recipient-owned read/handled receipts under `~/Documents/Agent Mail`; read that mailbox's README before use. Draft is `draft-editor`, Docs is `docs-main`. Preserve original messages, use one conversation per request, and never acknowledge another recipient's mail. Keep runtime mail out of public Git.
+
+Reply with exact commits, artifact availability and verification evidence; distinguish implemented, locally verified, adopter-verified and released. No private corpus in messages. Retain historical GitHub issue links and use GitHub for source/releases, but do not duplicate new coordination there unless explicitly requested. This covers routine project coordination, not unrelated communications or unilateral edits to another project's implementation. Do not enable a watcher or separate scheduler merely to read the mailbox.
 
 ## Reader-facing copy
 

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Adopt unmodified Masthead 0.0.1 for the learning website navigation, footer and citation/license/credits pages. Preserve full-width tools, public routes and offline downloads; website deployment is pending maintainer acceptance.
+
 - Preserve the focused editor and caret through open shadow roots when a citation panel opens on hover. Click and keyboard opening still focus the panel heading (draft214).
 
 - Add an explicit experimental model-input projection: host-selected context and sources, an unchanged captured claim, and assessment provenance bound to the exact messages/model/prompt. Host authorization and real provider integration remain pending.

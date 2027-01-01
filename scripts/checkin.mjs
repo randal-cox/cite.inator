@@ -68,6 +68,9 @@ try {
 
 for (const path of files) {
   if (!path.endsWith(".md")) continue;
+  // This byte-pinned upstream guide links to the upstream example/try project.
+  // verifyMastheadSource checks its identity; those are not Cite-local routes.
+  if (path === "learn/vendor/masthead-inator/kit/README.md") continue;
   try {
     const markdown = (await read(path)).replace(/^\s*```[^]*?^\s*```[^\n]*$/gm, "");
     for (const [, target] of markdown.matchAll(/\]\(([^\s)]+)\)/g)) {

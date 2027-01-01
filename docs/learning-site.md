@@ -14,7 +14,7 @@ The playground compiles Markdown locally. Its editable HTML preview uses DOMPuri
 
 The gallery starts with DOI/ISBN markers and optional source-only `cue:` text; metadata is preloaded for offline examples. The advanced metadata editor supports curated records and identifier-free sources. It is not a required authoring format. The Guide documents resolving new identifiers before compilation; the playground does not silently fetch provider metadata.
 
-All generated HTML pages group Playground, Import and Guide together, with an About menu and its version subtitle at the far right. The masthead opens `about.html`, a concise overview of the library, getting started and its free MIT license. Source and Result are independently collapsible and open by default; advanced reference metadata and Configuration sit below the workbench just before Diagnostics. Card titles come first; excerpts follow with an ellipsis and a complete-line clamp. The Guide combines the quick start, worked examples, notation links and API reference. `tutorials.html` remains a compatibility redirect. The generated import shell uses the same light appearance; the standalone import demo retains its separate dark-mode support.
+All generated HTML pages use the shared Masthead navigation: Playground, Import, Guide, an About menu (Summary, Notation and Editor integration), and How to cite. The brand returns to the Playground; the footer links Built with, License and GitHub and shows the library version. Source and Result remain independently collapsible and open by default; advanced reference metadata and Configuration follow the workbench. The Guide combines the quick start, worked examples, notation links and API reference. `tutorials.html` remains a compatibility redirect. Learning workspaces retain their full-width, light appearance; the standalone import demo retains its separate dark-mode support.
 
 The Import area has Document and Bibliography views. Bibliography review adds local interchange-file import, metadata comparison, explicit source checks and recoverable working copies; its dedicated browser regression runs with `npm run test:learn`.
 
@@ -40,7 +40,17 @@ Native examples are prebuilt public assets, so ordinary site builds need only np
 
 ## Overview and shared credits
 
-The overview explains website citation maintenance and headline features, then exposes the minimal article, JavaScript and HTML in keyboard-accessible tabs. Every generated page uses one shared project menu: GitHub, a styled local MIT license page and a direct How to Cite page with a library-generated citation and package-derived author/ORCID. The How to Cite page has a project-description subtitle, Author/ORCID and License facts, and one citation compiled with the same marker grammar as the examples. Navigation marks the current page with a padded rounded highlight. Related-site links will be added when their destinations are supplied. The Guide embeds the actual import and bibliography pages with compact chrome, using the same controls and state transitions as the full workspaces.
+The overview explains website citation maintenance and headline features, then exposes the minimal article, JavaScript and HTML in keyboard-accessible tabs. The Guide embeds the actual import and bibliography pages with compact chrome, using the same controls and state transitions as the full workspaces.
+
+### Shared Masthead pin
+
+`learn/vendor/masthead-inator/` contains the unmodified MIT-licensed kit from Masthead **v0.0.1**, commit `fb9d3bbade6ab958b7d42176b84a8d471e733784`. Its `SOURCE.json` records every vendored file's SHA-256; the learning build verifies these before use. To update it, review a specific upstream release, replace the complete kit and license, update the pin and hashes, and repeat the learning checks. Fix shared-kit defects upstream rather than editing this copy.
+
+Cite's choices live in `learn/site.config.mjs`; `scripts/learning-masthead.mjs` adapts them to the existing build. Workspaces use `masthead()`, `footer()`, `masthead.css` and `kit.js` without loading the kit's page styles. How to cite, License and Built with use `shell()` and the shared information-page functions. Cite's existing `brandIconMarkup` supplies the local logo and favicon; no replacement artwork is introduced. Consumer-owned legacy CSS is scoped away from shared chrome, while the vendored kit stays unchanged.
+
+How to cite derives APA, Chicago, MLA and BibTeX from `CITATION.cff`, including version and ORCID. Built with identifies shipped dependencies and exposes their license texts; `notices.txt` collects those notices. The offline ZIP includes the shell, logos, styles, scripts and notices. An explicit public-route manifest still limits what the site and ZIP can contain.
+
+`test/masthead-browser.mjs` verifies pinned bytes, one skip-target main per page, shared markup, external-only executable scripts/styles and strict CSP, project-relative links, menus, copy buttons and widths from 320px to desktop. The adapter uses the shared pure functions rather than Masthead's standalone project builder, so its standalone `checkSite()` is not claimed. Existing `checkLearning()` and workflow regressions verify Cite's generated routes and tools. See the [mini-milestone record](milestones/masthead-adoption.md) for candidate status and acceptance; local verification does not imply deployment.
 
 ## Recipe mechanisms
 

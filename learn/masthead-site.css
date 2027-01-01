@@ -1,0 +1,11 @@
+/* Site integration owns work-surface sizing and the existing light workspace.
+   Shared navigation, menus, mark and footer stay in the unmodified kit. */
+.learning-site>main{color-scheme:light;--bg:#f4f7fb;--wash:#edf2f8;--ink:#182c44;--muted:#52677f;--line:#c6d5e2;--link:#006b85;--card:#fff;color:var(--ink);background:var(--bg);font-family:Avenir Next,Segoe UI,system-ui,sans-serif;padding:1.5rem 3vw 3rem}
+.learning-site>.mast{font-family:var(--sans)}
+.learning-site>.mast>.brand{white-space:nowrap}
+.learning-site>.mast .brand img{max-width:none}
+.learning-site>main>.wrap{padding-inline:0}
+.learning-site>main .software-name svg{vertical-align:middle}
+.guide-embedded .learning-site>.mast,.guide-embedded .learning-site>.foot{display:none}
+.guide-embedded .learning-site>main{padding:1rem;max-width:none}
+@media(max-width:600px){.learning-site>.mast .brand strong{font-size:1.25rem}.learning-site>.mast .brand small{font-size:.76rem}}

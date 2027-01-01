@@ -1,0 +1,19 @@
+{
+  "project": "masthead.inator",
+  "repository": "https://github.com/randal-cox/masthead.inator",
+  "version": "0.0.1",
+  "tag": "v0.0.1",
+  "commit": "fb9d3bbade6ab958b7d42176b84a8d471e733784",
+  "license": "MIT",
+  "files": {
+    "LICENSE": "921f6b9ca9498abf2389bd528a18ef68895e9657033d2f1c1236757bae330469",
+    "kit/README.md": "99d4970b3b05a871400366c31f5f0b2415565572d18a1b9898d4820d51a0bea6",
+    "kit/build.mjs": "60a7274fe12abfd66420b64c2f3cebc47cf9efa80b8c7fbde7266cadac8b3f8c",
+    "kit/cite-mark.svg": "15a382a9734230c4dab9ce994090eff6c592463d3b881d6f1c5169ba42f2f639",
+    "kit/doc-page.mjs": "706a7de78038ec3ae518d83e81e13b24ed9ceeb78b3310f9d343567ce22cdde0",
+    "kit/kit.css": "69527dd994c4f3229932bc0c726d1f4b33d2bda9d747f9f55a91a0e7e9fea685",
+    "kit/kit.js": "540749c0ccbf6fadff0fbf867600f2b43027b508d1e8e1005401bb65910487e3",
+    "kit/masthead.css": "bf4e28b1b80cbb78dcc9389adfb5665b3e510e2739bde268604bdcf356c2896b",
+    "kit/pages.mjs": "07954e4ba3b2d18de1915b3e0a4fb0405ab690890cd22eaec7d307d7330f0f00"
+  }
+}

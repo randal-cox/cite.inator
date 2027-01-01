@@ -2,7 +2,6 @@ import {zipSync,strToU8} from 'fflate';
 import {exportBibliography} from '../src/bibliography-export.mjs';
 import DOMPurify from 'dompurify';
 import {compileMarkdown} from '../src/markup.mjs';
-import {brandIconMarkup} from '../src/icons.mjs';
 import {lessons} from './lessons.mjs';
 import {initializeCitationInspector} from './assets/citation-inspector.mjs';
 
@@ -10,9 +9,6 @@ const $=id=>document.getElementById(id);
 async function start(){
 const data=await fetch('./records.json').then(response=>{if(!response.ok)throw new Error('Reference cache could not be loaded.');return response.json();});
 const records=data.records;
-const version=await fetch('./version.json').then(response=>{if(!response.ok)throw new Error('Version information could not be loaded.');return response.json();});
-if(!$('brand').querySelector('svg'))$('brand').insertAdjacentHTML('afterbegin',brandIconMarkup);
-$('version').textContent=version.version;
 let selected=lessons[0].id;
 const galleryLayout=matchMedia('(max-width:600px)');const fitGallery=()=>{document.querySelector('.examples').open=!galleryLayout.matches;document.querySelector('.examples>summary').tabIndex=galleryLayout.matches?0:-1;};fitGallery();galleryLayout.addEventListener('change',fitGallery);document.querySelector('.examples>summary').addEventListener('click',event=>{if(!galleryLayout.matches)event.preventDefault();});
 let currentDifficulty;

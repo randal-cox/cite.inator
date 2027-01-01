@@ -17,10 +17,10 @@ finally{await rm(unexpected);}
 // Mount at a project base path to catch assumptions hidden by root hosting.
 const server=createServer(async(req,res)=>{
   const path=new URL(req.url,'http://localhost').pathname;
-  if(!/^\/cite\.inator\/(?:(?:assets|examples|import|documents|reference|tools|host)\/)?[\w.-]*$/.test(path)){res.writeHead(404).end();return;}
+  if(path.includes('..')||!/^\/cite\.inator\/(?:(?:assets|examples|import|documents|reference|tools|host)\/)?(?:[\w-]+\/)*[\w.-]*$/.test(path)){res.writeHead(404).end();return;}
   let file=path.slice('/cite.inator/'.length);
   if(!file||file.endsWith('/'))file+='index.html';
-  try{const content=await readFile(new URL('../site/'+file,import.meta.url));res.setHeader('Content-Type',/\.(?:mjs|js)$/.test(file)?'text/javascript':file.endsWith('.css')?'text/css':file.endsWith('.json')?'application/json':'text/html');res.end(content);}catch{res.writeHead(404).end();}
+  try{const content=await readFile(new URL('../site/'+file,import.meta.url));res.setHeader('Content-Type',/\.(?:mjs|js)$/.test(file)?'text/javascript':file.endsWith('.css')?'text/css':file.endsWith('.json')?'application/json':file.endsWith('.svg')?'image/svg+xml':'text/html');res.end(content);}catch{res.writeHead(404).end();}
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const browser=await chromium.launch({executablePath:process.env.CITATION_CHROME,headless:true});
@@ -196,25 +196,26 @@ try{
   assert.equal(await page.locator('main a[href*="draft-integration"]').count(),0);
   assert.match(await page.locator('main').innerText(),/Line breaks|line breaks/);
 
-  await page.locator('header .brand').click();assert(page.url().endsWith('/about.html'));
+  await page.locator('header .brand').click();assert.equal(page.url(),origin);
+  await page.locator('header .menu>summary').click();await page.getByRole('link',{name:'Summary References for websites',exact:true}).click();assert(page.url().endsWith('/about.html'));
   assert(await page.getByRole('heading',{name:'References for websites',exact:true}).isVisible());
   assert.match(await page.locator('main').innerText(),/MIT license/);
   assert.equal(await page.getByRole('tab',{name:'Citation',exact:true}).getAttribute('aria-selected'),'true');
   await page.getByRole('tab',{name:'JavaScript',exact:true}).click();assert.match(await page.getByRole('tabpanel').innerText(),/citationStyle/);
   await page.keyboard.press('ArrowRight');assert.equal(await page.getByRole('tab',{name:'HTML',exact:true}).getAttribute('aria-selected'),'true');
   await page.keyboard.press('Home');assert.equal(await page.getByRole('tab',{name:'Citation',exact:true}).getAttribute('aria-selected'),'true');
-  const project=page.locator('header .project-menu');assert.equal(await project.count(),1);await project.locator(':scope > summary').click();
-  await project.getByRole('link',{name:'How to Cite',exact:true}).click();
-  assert.equal(await page.getByRole('heading',{name:'How to Cite',exact:true}).count(),1);
+  const project=page.locator('header .menu');assert.equal(await project.count(),1);
+  await page.locator('header .cite-link').click();
+  assert.equal(await page.getByRole('heading',{name:'How to cite',exact:true}).count(),1);
   assert.match(await page.locator('main').innerText(),/Cox, R/);
-  assert.equal(await page.locator('main').getByRole('link',{name:'MIT license',exact:true}).getAttribute('href'),'./license.html');
+  assert.equal(await page.locator('footer').getByRole('link',{name:'License',exact:true}).getAttribute('href'),'./license.html');
   await page.goto(origin+'about.html');
 
-  assert.equal(await page.locator('header .project-menu #version').innerText(),version);
+  assert.equal(await page.locator('footer>p').innerText(),'Version '+version);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   await page.screenshot({path:join(tmpdir(),'cite-overview-phone.png'),fullPage:true});
   await page.setViewportSize({width:1400,height:1000});
-  const headerPositions=await page.locator('body>header').evaluate(node=>({nav:node.querySelector('nav').getBoundingClientRect().right,github:node.querySelector('.project-menu').getBoundingClientRect().left}));assert(headerPositions.github>headerPositions.nav);
+  assert.equal(await page.locator('header nav>a').last().getAttribute('class'),'cite-link');
   await page.screenshot({path:join(tmpdir(),'cite-overview-desktop.png'),fullPage:true});
   await page.setViewportSize({width:390,height:844});
 
@@ -239,7 +240,7 @@ try{
     assert.equal(await page.locator('#errors').innerText(),'');
   }
   for(const route of ['about.html','guide.html','notation.html','reference/integration.html','import/','tools/editor-tools.html','host/']){
-    await page.goto(origin+route);assert.equal(await page.locator('header .project-menu').count(),1);assert.doesNotMatch(await page.locator('header .project-menu').textContent(),/Randal Cox/);assert.equal(await page.locator('body>.learning-credit').count(),0);assert.deepEqual(await page.locator('header nav[aria-label="Learning"] a').allTextContents(),['Playground','Import','Guide']);
+    await page.goto(origin+route);assert.equal(await page.locator('header .menu').count(),1);assert.doesNotMatch(await page.locator('header .menu').textContent(),/Randal Cox/);assert.equal(await page.locator('body>.learning-credit').count(),0);assert.deepEqual(await page.locator('header nav[aria-label="Site"]>a').allTextContents(),['Playground','Import','Guide','How to cite']);
     await page.locator('header nav').getByRole('link',{name:'Playground',exact:true}).click();assert.equal(new URL(page.url()).hash,'');assert((await page.locator('body>header').boundingBox()).y>=0);
   }
   await page.emulateMedia({colorScheme:'dark'});

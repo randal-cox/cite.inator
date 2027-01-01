@@ -2,6 +2,7 @@ import {build} from 'esbuild';
 import {mkdir,readFile,writeFile,copyFile,rm,lstat} from 'node:fs/promises';
 import {learningMarkdown} from './learning-markdown.mjs';
 import {checkLearning} from './check-learning.mjs';
+import {applyLearningMasthead} from './learning-masthead.mjs';
 import {learningStarter,npmLearningStarter} from './learning-starter.mjs';
 import {lessons} from '../learn/lessons.mjs';
 import {brandIconMarkup} from '../src/icons.mjs';
@@ -13,7 +14,6 @@ import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {describeCitation} from '../src/tools.mjs';
 import {zipSync} from 'fflate';
-import {parseFragment,serialize} from 'parse5';
 await rm('site',{recursive:true,force:true});
 await mkdir('site/assets',{recursive:true});
 for(const file of ['index.html','learning.css'])await copyFile(`learn/${file}`,`site/${file}`);
@@ -144,38 +144,17 @@ await writeFile('site/host/recipe.html',page('Editor integration',learningMarkdo
 await writeFile('site/notation.html',page('Complete notation',learningMarkdown(await readFile('learn/notation.md','utf8'))).replaceAll('href="../','href="./'));
 await copyFile('scripts/static-server.mjs','site/server.mjs');
 await writeFile('site/package.json',JSON.stringify({name:'citation-learning-site',private:true,type:'module',version,scripts:{start:'node server.mjs'},engines:{node:'>=22.13.0'}},null,2));
-await writeFile('site/README.md',`# cite.inator learning site — ${version}\n\nRun npm start (no install required), or node server.mjs, then open http://127.0.0.1:4188/. Node 22.13.0 or later is required. Any static HTTP server also works. Use HTTP, not file://.\n\nCore compilation, saved import metadata, native sample files and the pinned draft editor run locally. The document import lookup control sends selected bibliographic details to Crossref/Open Library when enabled. Bibliography review offers explicit local browser storage and working-copy downloads; online source checks require permission. No authenticated host or document-storage backend is configured.\n\nLibrary notices are in assets/. DOMPurify's license is assets/LEARNING_THIRD_PARTY.txt. The pinned draft editor's MIT license and source manifest are in host/. The public document samples have attribution/checksums in documents/manifest.json. The npm starter contains its own pinned library tarball; npm install is needed only inside that extracted starter.\n`);
+await writeFile('site/README.md',`# cite.inator learning site — ${version}\n\nRun npm start (no install required), or node server.mjs, then open http://127.0.0.1:4188/. Node 22.13.0 or later is required. Any static HTTP server also works. Use HTTP, not file://.\n\nCore compilation, saved import metadata, native sample files and the pinned draft editor run locally. The document import lookup control sends selected bibliographic details to Crossref/Open Library when enabled. Bibliography review offers explicit local browser storage and working-copy downloads; online source checks require permission. No authenticated host or document-storage backend is configured.\n\nShared website components are pinned Masthead 0.0.1; provenance and its MIT license are in assets/masthead/. Built with and notices.txt collect shipped dependency credits and notices. Library notices are in assets/. DOMPurify's license is assets/LEARNING_THIRD_PARTY.txt. The pinned draft editor's MIT license and source manifest are in host/. The public document samples have attribution/checksums in documents/manifest.json. The npm starter contains its own pinned library tarball; npm install is needed only inside that extracted starter.\n`);
 const downloadFiles={},routes=JSON.parse(await readFile('learn/generated-routes.json','utf8'));
-const creditMarkup=compileCitations('{cite credit}',{schema:'citation-inator.cache.v1',records:[]},{namespace:'learning-footer',strings:{'ui.credit':'How to cite'}}).html.replace('MIT license.','<a href="__LEARNING_LICENSE__">MIT license</a>.');
-const findCreditBody=node=>node.attrs?.some(attr=>attr.name==='data-ci-annotation-body')?node:(node.childNodes||[]).map(findCreditBody).find(Boolean);
-const creditBody=findCreditBody(parseFragment(creditMarkup));
-if(!creditBody)throw Error('Compiled software credit is missing its citation body.');
-const citationHeadingIndex=creditBody.childNodes.findIndex(node=>node.tagName==='h3');
-const citationParagraph=creditBody.childNodes.slice(citationHeadingIndex+1).find(node=>node.tagName==='p');
-if(citationHeadingIndex<0||!citationParagraph)throw Error('Compiled software credit is missing its citation.');
-await writeFile('site/how-to-cite.html',page('How to Cite',`<article class="software-credit"><h1>How to Cite</h1><p class="software-description"><span class="software-name">${brandIconMarkup}<strong>cite.inator</strong></span> · ${escapeHTML(description)}</p><dl class="software-facts"><div><dt>Author</dt><dd><strong>${escapeHTML(author.name)}</strong> <a href="${escapeHTML(author.url)}">ORCID</a></dd></div><div><dt>License</dt><dd><a href="./license.html">MIT license</a></dd></div></dl><section class="software-citation" aria-labelledby="cite-software"><h2 id="cite-software">Cite</h2><blockquote><p>${serialize(citationParagraph)}</p></blockquote></section></article>`).replaceAll('href="../','href="./'));
-const commonFooter='';
 await copyFile('learn/footer.mjs','site/assets/learning-footer.mjs');
-// One navigation shell across every learning route; local links remain in the body.
 for(const route of routes.filter(path=>path.endsWith('.html'))){
- const prefix=route.includes('/')?'../':'./';
- const section=route==='index.html'||route.startsWith('examples/')||route.startsWith('tools/')?'playground':route.startsWith('import/')?'import':['about.html','license.html','how-to-cite.html'].includes(route)?'about':'guide';
- const current=name=>section===name?' aria-current="page"':'';
- const header=`<header class="learning-header"><a class="brand" href="${prefix}about.html"${current('about')}>${brandIconMarkup}cite.inator</a><nav aria-label="Learning"><a href="${prefix}"${current('playground')}>Playground</a><a href="${prefix}import/"${current('import')}>Import</a><a href="${prefix}guide.html"${current('guide')}>Guide</a></nav><details class="project-menu"><summary><span class="project-menu-label">About</span><span id="version">${version}</span></summary><div class="project-menu-content"><a href="${prefix}about.html"${current('about')}>Summary</a><a href="${prefix}license.html">License</a><a href="${prefix}how-to-cite.html">How to Cite</a><hr class="project-menu-divider"><a href="https://github.com/randal-cox/cite.inator">GitHub</a></div></details></header>`;
+ if(!route.startsWith('tools/')&&!route.startsWith('examples/'))continue;
  let html=await readFile('site/'+route,'utf8');
- if(html.includes('<header>'))html=html.replace(/<header>[\s\S]*?<\/header>/,header);else html=html.replace(/(<body[^>]*>)/,'$1'+header);
- if(route==='host/index.html'){const upstream=html.match(/<footer[^>]*>([\s\S]*?)<\/footer>/)?.[1];if(upstream)html=html.replace('</main>',`<aside class="upstream-credit">${upstream}</aside></main>`);}
- html=html.replace(/<footer[^>]*>[\s\S]*?<\/footer>/g,'');
- html=html.replace('</body>',`${commonFooter.replaceAll('__LEARNING_LICENSE__',prefix+'license.html')}<script type="module" src="${prefix}assets/learning-footer.mjs"></script></body>`);
- if(!html.includes('href="'+prefix+'assets/citation-inspector.css"'))html=html.replace('</head>',`<link rel="stylesheet" href="${prefix}assets/citation-inspector.css"></head>`);
- if(!html.includes('href="'+prefix+'learning.css"'))html=html.replace('</head>',`<link rel="stylesheet" href="${prefix}learning.css"></head>`);
- if(route.startsWith('tools/')&&route.endsWith('.html'))html=html.replace('<main>','<main><nav class="local-navigation" aria-label="Bibliography examples"><a href="./article-1.html">Article one</a><a href="./article-2.html">Article two</a><a href="./bibliography.html">Shared bibliography</a><a href="./editor-tools.html">Editor tools</a></nav>');
+ if(route.startsWith('tools/'))html=html.replace('<main>','<main><nav class="local-navigation" aria-label="Bibliography examples"><a href="./article-1.html">Article one</a><a href="./article-2.html">Article two</a><a href="./bibliography.html">Shared bibliography</a><a href="./editor-tools.html">Editor tools</a></nav>');
  if(route.startsWith('examples/'))html=html.replace('<main>','<main><nav class="local-navigation" aria-label="Article examples"><a href="./article-one.html">Article one</a><a href="./article-two.html">Article two</a><a href="../?example=site">Shared bibliography</a></nav>');
- html=html.replace(/<body([^>]*)>/,(_,attrs)=>attrs.includes('class=')?'<body'+attrs.replace(/class="([^"]*)"/,'class="$1 learning-site"')+'>':'<body'+attrs+' class="learning-site">');
- // The playground initializes the existing shared brand, not a second icon.
- if(route==='index.html')html=html.replace('class="brand"','class="brand" id="brand"');
  await writeFile('site/'+route,html);
 }
+console.log('Masthead integration',await applyLearningMasthead({routes,version,description}));
 if(!Array.isArray(routes)||new Set(routes).size!==routes.length||!routes.every(path=>typeof path==='string'&&/^[a-zA-Z0-9_-][a-zA-Z0-9_.-]*(?:\/[a-zA-Z0-9_-][a-zA-Z0-9_.-]*)*$/.test(path)))throw new Error('Public learning routes must be unique safe relative filenames.');
 for(const path of routes.filter(path=>path!=='citation-learning-site.zip')){
   if(!(await lstat('site/'+path)).isFile())throw new Error('Learning downloads require regular files: '+path);
