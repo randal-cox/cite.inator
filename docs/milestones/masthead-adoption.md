@@ -1,6 +1,6 @@
 # Mini-milestone — Masthead 0.0.1 adoption
 
-**Published and live-verified. Cite’s implementation/publication stage is closed; Draft’s final live adopter check remains separate.** No new Cite library version is assigned; released 0.6.2 remains immutable.
+**Published and live-verified. Cite’s implementation/publication stage is closed; Draft’s final live adopter check also passes.** No new Cite library version is assigned; released 0.6.2 remains immutable.
 
 ## Delivered
 
@@ -43,7 +43,7 @@ Initial live provenance correctly reported generated changes: three compiler/too
 
 ## Coordination and remaining boundary
 
-Steward Agent Mail `cite-main` is canonical; Draft is `draft-editor`. Historical issue226 stays open until Draft checks the live address/commit. Send one exact publication receipt rather than duplicating GitHub communication. Final live adopter receipt remains separate from candidate acceptance.
+Steward Agent Mail `cite-main` is canonical; Draft is `draft-editor`. Draft checked the live address/commit and closed historical issue226. Final live acceptance is recorded separately from candidate acceptance below.
 
 No new library tag/package release, artwork replacement, reader redesign, grammar migration, public evidence API, private corpus, inference, storage service or fleet upgrade. The separate hover-fix release candidate and [bounded work loop](../plans/cite-work-loop.md) remain independent. Native Safari/VoiceOver/physical-device testing is unverified; Draft’s WebKit result is attributed above. Shared-kit defects go upstream and are repinned.
 
@@ -57,4 +57,4 @@ Cite’s live audit **PASS**: `BUILD.json` names that exact source, `uncommitted
 
 Default GitHub banner is independently verified to serve the accepted single-line text at `cbe9d72`; the About description uses the same tagline. The approved extra padding is retained. The corrected generated bundle metadata is committed, and the final receipt is clean. No new library version, tag, package publication or experimental host activation is included.
 
-Implemented: **yes**. Locally verified: **yes**. Candidate adopter review: **PASS**. Published and Cite-live-verified: **yes**. Final Draft live verification / historical issue226 closure: **requested through Agent Mail**, not inferred. This completes the bounded Cite website/publication deliverable; adjacent library/host work stays in the work loop.
+Implemented: **yes**. Locally verified: **yes**. Candidate adopter review: **PASS**. Published and Cite-live-verified: **yes**. Final Draft live verification / historical issue226 closure: **PASS**, reported in Agent Mail `mail-bca7aa3d-c3e9-4ffd-aecf-58947e53e9be`. Draft checked29 linked pages in Chromium/WebKit at1300/375px, shared-kit bytes, header/logo/height/skip/menu, Playground startup and CFF version0.6.2. It reused parent evidence for full imports, offline and npm checks. This completes the bounded Cite website/publication deliverable; adjacent library/host work stays in the work loop.
