@@ -1,6 +1,6 @@
 # Mini-milestone — Masthead 0.0.1 adoption
 
-**Local implementation complete; candidate verification recorded below. Maintainer/adopter review and deployment remain pending.** Randal authorized incorporation and requested a small milestone. No new Cite version is assigned. Published Cite 0.6.2 remains immutable.
+**Local implementation complete; candidate verification recorded below. Maintainer publication authorization and Draft candidate acceptance received; deployment is in progress.** Randal authorized incorporation and requested a small milestone. No new Cite version is assigned. Published Cite 0.6.2 remains immutable.
 
 ## Concrete deliverable
 
@@ -30,7 +30,7 @@ Working-tree candidate based on Cite `7fc847ab55d2753a76088d887bf8fbc45b018018`.
 
 Raw logs, independent report, copy capture and screenshots are retained under `.inator/evidence/masthead/`. Documentation is synchronized in [the learning-site guide](../learning-site.md). `npm run test:learn` passes as the combined command, including the new shell check. Two independent builds produce identical 122 public files (archives excluded); `npm run checkin:check` passes on the explicitly staged candidate. The upstream README link-scan exception is limited to the byte-pinned kit guide, whose relative links refer to the upstream example/try project.
 
-Implemented and locally integrated: **yes**. Verified: **as bounded above**. Draft/adopter verification of this candidate: **pending**. Maintainer acceptance: **pending**. Deployed/released: **no**. This preview is built from the current review branch, which also contains the separately unreleased hover-focus repair; it is not a rebuild of the immutable 0.6.2 release.
+Implemented and locally integrated: **yes**. Verified: **as bounded above**. Draft candidate verification: **PASS** at `fda2332`, reported through Agent Mail `mail-ad886bb5-d71e-43d0-9800-71ffa1831c2c`. Draft independently compared pinned/served kit bytes, followed29 linked routes in Chromium/WebKit at1300px light /375px dark, checked the logo/chrome/height/reflow/skip/menu, Playground editing, CFF formats/ORCID and all32 offline pages. Draft explicitly reused parent evidence for npm checks, end-to-end imports, clipboard and other widths. Randal subsequently authorized publishing this Masthead website and making the GitHub-to-docs path prominent. Live deployment/verification: **pending**; no new library package/tag authorized. This preview is built from the current review branch, which also contains the separately unreleased hover-focus repair; it is not a rebuild of the immutable 0.6.2 release.
 
 ## Coordination
 
@@ -38,6 +38,10 @@ Steward Agent Mail `cite-main` is canonical. Original offer `draft-cite-masthead
 
 ## Known limits and follow-up
 
-The local implementation/verification stage is closed, with a concrete preview for maintainer review and Draft's requested candidate check. Deployment and any library release require their own acceptance. No full release artifact or live-site acceptance is claimed; native Safari, VoiceOver and physical-device coverage remain unverified. Automated accessibility is bounded browser evidence.
+The local implementation/verification stage is closed and Draft's candidate check passes. Randal authorized website publication; publish through the existing Pages workflow and report the exact deployed commit. Make a prominent website link on the default-branch README without merging unrelated experimental source. No new library artifact or live-site acceptance is claimed yet; native Safari, VoiceOver and physical-device coverage remain unverified. Automated accessibility is bounded browser evidence.
 
 No new artwork, reader redesign, grammar, public evidence API, private corpus, inference, fleet upgrade or deployment. The separately verified hover repair 446c959 remains unreleased. Commons PR-preview launcher adoption, tag-language decisions, Docs attachment integration and post-Draft 1.0 claim checking stay separate; they do not hold this website stage open. Shared-kit defects should be fixed upstream, then repinned.
+
+## Publication plan
+
+GitHub main remains at the accepted older website tree `25ee2d8`; the current review branch includes released0.6 library work plus separate unreleased repairs/experiments. Use an isolated documentation-only main commit for the prominent linked screenshot/title/website/Guide/Playground/Import links, and dispatch the existing Pages workflow for the reviewed website branch. Published library artifacts stay unchanged. Cite’s GitHub homepage already names the docs site. Draft will check the live address before closing its historical checklist.

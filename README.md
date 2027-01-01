@@ -1,10 +1,14 @@
-# cite.inator
+<a href="https://randal-cox.github.io/cite.inator/"><img src="docs/citation-example.png" width="100%" alt="cite.inator: linked citations, source details and endnotes. Open the website and live examples."></a>
+
+<h1 align="center">cite.inator</h1>
+
+<h2 align="center"><a href="https://randal-cox.github.io/cite.inator/">Open the website and live examples →</a></h2>
+
+<p align="center"><a href="https://randal-cox.github.io/cite.inator/guide.html">Read the Guide</a> · <a href="https://randal-cox.github.io/cite.inator/">Try the Playground</a> · <a href="https://randal-cox.github.io/cite.inator/import/">Import a document</a></p>
 
 Maintaining citations on a website is tedious: formatting references, keeping repeated sources consistent, maintaining reading links and fitting everything into your site’s design.
 
 cite.inator makes that work easy, configurable, powerful and inspectable. Write DOI or ISBN markers in your article and turn them into linked references, endnotes and source panels.
-
-[Read the Guide](https://randal-cox.github.io/cite.inator/guide.html) · [Try the Playground](https://randal-cox.github.io/cite.inator/) · [Import a manuscript](https://randal-cox.github.io/cite.inator/import/)
 
 ```text
 A claim {cite doi:10.1371/journal.pmed.0020124 | cue:"Ioannidis 2005"}.
