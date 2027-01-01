@@ -1,6 +1,6 @@
 # Mini-milestone — Masthead 0.0.1 adoption
 
-**Implemented and accepted for publication. First Pages deployment succeeded; canonical tagline rollout and clean live provenance verification are in progress.** No new Cite library version is assigned; released0.6.2 remains immutable.
+**Published and live-verified. Cite’s implementation/publication stage is closed; Draft’s final live adopter check remains separate.** No new Cite library version is assigned; released 0.6.2 remains immutable.
 
 ## Delivered
 
@@ -10,7 +10,7 @@
 - Full-width workspaces, categorized sidebar/mobile disclosure, imports, bibliography review, editor recipe and downloads are preserved. Explicit output allowlisting covers126 files; the offline ZIP contains shared assets/notices.
 - CFF-derived APA, Chicago, MLA, BibTeX and ORCID;18 dependency credits/license texts and combined `notices.txt`.
 - Cite-owned CSS scopes legacy styles away from the kit. A320px wide-font overflow was repaired by removing only the extra narrow navigation gap. The canonical tagline **Every claim. Every source.** is now configured for every shared masthead. Small screens reserve space for How to cite and may wrap the subtitle; the GitHub banner keeps the tagline on one line.
-- Graphical GitHub entry: six self-contained authored SVG UI assets reuse the existing mark and navy/cyan/gold palette; a231-word README leads with the masthead, large website/Playground buttons, brief overview and Guide/Import/Download buttons. Detailed API material is linked, not duplicated.
+- Graphical GitHub entry: six self-contained authored SVG UI assets reuse the existing mark and navy/cyan/gold palette; a brief README leads with the masthead, large website/Playground buttons, brief overview and Guide/Import/Download buttons. Detailed API material is linked, not duplicated.
 
 ## Acceptance and evidence
 
@@ -48,3 +48,13 @@ Steward Agent Mail `cite-main` is canonical; Draft is `draft-editor`. Historical
 No new library tag/package release, artwork replacement, reader redesign, grammar migration, public evidence API, private corpus, inference, storage service or fleet upgrade. The separate hover-fix release candidate and [bounded work loop](../plans/cite-work-loop.md) remain independent. Native Safari/VoiceOver/physical-device testing is unverified; Draft’s WebKit result is attributed above. Shared-kit defects go upstream and are repinned.
 
 The new tagline-separation regression caught a wider Linux citation badge during run53194584793. Increased the consumer mobile reserved space from6.6rem to8rem; typography and the kit remain unchanged. Kept the geometry assertion and added actual viewport/edge diagnostics. Focused checks pass before retrying the exact source.
+
+## Final publication receipt
+
+Public site: [cite.inator](https://randal-cox.github.io/cite.inator/). Source commit `7163effc2d567dccf20741aa7072be7f3ad8f955`; protected-main workflow revision `cbe9d72cd8a708c12f53408efe378fb45f8d6a0b`; [Pages run53195118389](https://github.com/randal-cox/cite.inator/actions/runs/53195118389) **SUCCESS** for every unit/build/reader/learning/consistency gate and deployment, on Node22.13.0 / dedicated Chromium159.0.8154.6.
+
+Cite’s live audit **PASS**: `BUILD.json` names that exact source, `uncommittedChanges:false`, `privateCorpusIncluded:false`; served kit CSS/JS/mark/license hashes match the unchanged0.0.1 pin. All32 public HTML routes and all32 HTML files inside the125-file offline ZIP carry the canonical tagline **Every claim. Every source.** The downloaded archive’s source receipt matches the live revision. Public browser checks pass at1300/390/320px, including loaded branding, no sideways scroll, menu/Escape, CFF/ORCID formats,18 dependency credits and saved import startup, with no page exceptions. Raw receipt: `.inator/evidence/masthead/live-verification.json`; screenshots/logs retained alongside it.
+
+Default GitHub banner is independently verified to serve the accepted single-line text at `cbe9d72`; the About description uses the same tagline. The approved extra padding is retained. The corrected generated bundle metadata is committed, and the final receipt is clean. No new library version, tag, package publication or experimental host activation is included.
+
+Implemented: **yes**. Locally verified: **yes**. Candidate adopter review: **PASS**. Published and Cite-live-verified: **yes**. Final Draft live verification / historical issue226 closure: **requested through Agent Mail**, not inferred. This completes the bounded Cite website/publication deliverable; adjacent library/host work stays in the work loop.

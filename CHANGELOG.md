@@ -14,7 +14,7 @@
 
 - Run unit test files serially so timing regressions are measured without competing test workloads; existing budgets and assertions are unchanged.
 
-- Adopt unmodified Masthead 0.0.1 for the learning website navigation, footer and citation/license/credits pages. Preserve full-width tools, public routes and offline downloads; website publication is authorized and live verification follows the complete Pages checks.
+- Adopt unmodified Masthead 0.0.1 for the learning website navigation, footer and citation/license/credits pages. Preserve full-width tools, public routes and offline downloads; website source `7163eff` is published and live-verified after complete Pages checks; published library artifacts are unchanged.
 
 - Preserve the focused editor and caret through open shadow roots when a citation panel opens on hover. Click and keyboard opening still focus the panel heading (draft214).
 
