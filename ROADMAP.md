@@ -87,3 +87,7 @@ The [verification history](docs/launch-verification.md) preserves the earlier as
 A separate [public bibliography-auditor product hypothesis](docs/research/bibliography-auditor-2026-11-23.md) records existing competitors and optional user-funded AI routes. It is queued above for a near-term research revisit, with no milestone assignment or implementation commitment; it does not expand 0.4.0 release gates.
 
 Current import follow-ups after the bounded parser pass: measure additional genuinely new public papers, handle PDF word hyphenation without silently changing titles, and extend unusual bylines and book/report field rules from measured cases. The [current public audit](docs/evidence/import-plos-0294391-2026-11-23.json) records 15 exact DOI records plus 12 recovered proposals, not 27 provider-verified identities. Recovered proposals remain outside canonical output until accepted completion. Broader format/edition coverage does not block the documented 0.4.0 boundary.
+
+## GitHub website entry
+
+Randal authorized a documentation-only follow-up making the docs website the first destination in the default README. The linked screenshot, prominent website link and Guide/Playground/Import links are implemented; existing site URLs remain the destination. This does not change a library version or merge experimental source. Masthead website publication is tracked in [the current website milestone](https://github.com/randal-cox/cite.inator/blob/codex/cite-0.6-zotero/docs/milestones/masthead-adoption.md).

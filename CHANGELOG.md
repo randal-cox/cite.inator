@@ -1,5 +1,9 @@
 # Changelog
 
+## Website entry follow-up
+
+- Put a linked citation screenshot, website call to action, Guide, Playground and document import at the top of the GitHub README. Library versions and release artifacts are unchanged.
+
 ## 0.5.1 — Released 25 November 2026
 
 - Use one configured marker keyword, default `cite`, with no implicit compatibility alias; document migration for existing sites.

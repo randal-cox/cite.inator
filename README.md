@@ -1,4 +1,11 @@
-# cite.inator
+<a href="https://randal-cox.github.io/cite.inator/"><img src="docs/citation-example.png" width="100%" alt="cite.inator: linked citations, source details and endnotes. Open the website and live examples."></a>
+
+<h1 align="center">cite.inator</h1>
+
+<h2 align="center"><a href="https://randal-cox.github.io/cite.inator/">Open the website and live examples →</a></h2>
+
+<p align="center"><a href="https://randal-cox.github.io/cite.inator/guide.html">Read the Guide</a> · <a href="https://randal-cox.github.io/cite.inator/">Try the Playground</a> · <a href="https://randal-cox.github.io/cite.inator/import/">Import a document</a></p>
+
 
 Write DOI or ISBN markers in your article and turn them into linked references, endnotes and source panels.
 
