@@ -45,3 +45,7 @@ No new artwork, reader redesign, grammar, public evidence API, private corpus, i
 ## Publication plan
 
 GitHub main remains at the accepted older website tree `25ee2d8`; the current review branch includes released0.6 library work plus separate unreleased repairs/experiments. Use an isolated documentation-only main commit for the prominent linked screenshot/title/website/Guide/Playground/Import links, and dispatch the existing Pages workflow for the reviewed website branch. Published library artifacts stay unchanged. Cite’s GitHub homepage already names the docs site. Draft will check the live address before closing its historical checklist.
+
+### Pages execution correction
+
+The first authorized Pages run [53185755643](https://github.com/randal-cox/cite.inator/actions/runs/53185755643) failed its existing long-backslash timing budget under concurrent test-file execution (301.5ms). No deployment occurred. `npm test` now runs files serially, matching the previously accepted local execution; assertions and timing limits are unchanged. Re-run the complete command and Pages workflow, retaining the failed log. This is test-runner execution only, not an importer performance claim.
