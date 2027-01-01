@@ -1,0 +1,25 @@
+# Cite outstanding work loop
+
+Randal authorized this bounded continuation loop after Masthead adoption: finish the GitHub/docs entry and website publication, then advance outstanding work that can move independently while Draft develops. This file is the execution queue; detailed specifications/evidence remain in the linked authoritative records. Steward Agent Mail `cite-main` is the coordination channel. A local thread heartbeat runs every 30 minutes; it checks for concrete progress and stops when this queue is complete or Randal cancels it.
+
+## Current queue
+
+| Order | Deliverable | Current state | Next concrete action / boundary |
+| --- | --- | --- | --- |
+| 1 | Publish the Masthead website and prominent GitHub docs entry | Default README promotion published at `6017949`; repository description/homepage verified. Masthead candidate/adopter review PASS. Two Linux Pages runs failed the existing importer timing gate, not website behavior; one independently reviewed macOS trial is in progress with every limit unchanged. | Resolve the bounded runner/platform issue while preserving required checks; publish exact accepted commit, verify live chrome/links/offline ZIP, send Draft live commit for its final check. [Website milestone](../milestones/masthead-adoption.md). |
+| 2 | Make the hover-focus fix adoptable | Implemented and locally verified at `446c959`; Draft confirms it remains on tagged 0.6.2 and has not tested/adopted this candidate. | Prepare the smallest release-only candidate/review evidence without unrelated experimental APIs. Version choice and final library publication require Randal’s decision. No urgency/blocker from Draft. |
+| 3 | Adopt shared PR-preview launcher in Cite | Commons candidate `adca479` is verified and previously handed off; no Commons publication/adoption receipt. Current Commons dirty work includes related changes. | Steward asked to identify/route to current Commons owner and authoritative distribution. Wait for a reviewed pin before adoption; do not edit Commons or fork the launcher. Draft needs a complete pinned dependency-free distribution. |
+| 4 | Reconcile accepted tag-language decisions and host fixes | Draft reports PR184 fixed the two block differences; pinned owner code at `935f040` now passes three Cite-side synthetic block rehearsals. The original 24-case Cite source/copied baseline remains unchanged. | Commit additive owner-decision metadata and reproducible pinned-block adapter; distinguish spec decisions from implemented grammar. Preserve existing sources and no-op saves. [Workstream](scholarly-evidence-workstream.md). |
+| 5 | Supply a synthetic Docs material adapter | Existing material projection/rehearsal is locally verified; Docs owns its schema and revision authority. A bounded current-seam request is in Agent Mail. | Use the owner-supplied current library/file-revision interface for a Cite-only synthetic adapter; no new store, scheduler, identity or Docs implementation edits. [Material contract](materials-contract.md). |
+
+## Owner responses and timing
+
+Draft's response `mail-e6fc4932-57ea-4eb6-9981-457bf13832dd`, against owner main `935f040`, confirms: hover repair awaits a tagged release; both citation block mismatches are fixed on main (not a Draft release); Randal's27 December tag decisions are recorded in Draft’s canonical [tag-language specification](https://github.com/randal-cox/draft.inator/blob/935f040/docs/tag-language.md#7-decisions). Pipes are canonical; used legacy spellings remain readable through 0.x; plain saves never rewrite; a dialog may write a new spelling with notice. Blank lines terminate shared tags by decision, while Cite 0.6.2’s baseline still accepts one. Do not call the decision an implemented Cite parser change.
+
+Draft reports its next planned release is 0.7 and supplies no 1.0 schedule. Randal’s later claim-checking gate remains in force; do not infer a date or activate inference. Fixtures and the material seam can proceed independently. No reply was requested except the eventual live Masthead commit.
+
+## Loop rules and stopping points
+
+Read the queue and relevant owner mail before each dependent slice. Preserve dirty work; use existing public/synthetic fixtures. Reuse accepted evidence and close each completed deliverable explicitly. Record implemented, locally verified, adopter-verified, published and live-verified separately. Send concrete commits/artifacts/changed assumptions, not empty nudges. Apply the repository’s 90-minute scope checkpoints and fresh-review rule; do not build new infrastructure to keep the loop busy.
+
+Stop dependent work at an incompatible grammar/migration decision, new library version/publication, materially new infrastructure, private corpus/model access, real Zotero account/library acceptance or live activation. Continue other authorized independent items. Claims, scoreboard implementation, real documents and authenticated Zotero integration are future host-owned work, not silent additions to this queue. No action in this loop authorizes changes to another owner’s application.

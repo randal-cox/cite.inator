@@ -1,6 +1,6 @@
 {
   "schema": "cite-inator.shared-compatibility-fixtures.v1",
-  "status": "proposed shared fixture interface; observed 0.6.2 baseline, not a new grammar",
+  "status": "accepted 0.6.2 baseline exchange; additive owner decisions and pinned Draft block checks are locally verified, not a new grammar",
   "sourceBaseline": "2b214dc8c35d6f86af0cdb5117b5c1e503875827",
   "proposalReviewed": "randal-cox/draft.inator@ab36e4cba8da8ddca004d6cb563f1885c7ffe2cb",
   "options": {
@@ -222,8 +222,9 @@
     },
     {
       "id": "new-writers-and-existing-edits",
-      "question": "Canonical pipes for new markers while preserving existing separators on owned-field edits?",
-      "implemented": false
+      "question": "Canonical pipes are decided; verify new writers while preserving existing separators during owned-field edits.",
+      "implemented": false,
+      "ownerDecision": "pipes canonical; plain saves do not rewrite"
     },
     {
       "id": "structural-heads",
@@ -232,13 +233,56 @@
     },
     {
       "id": "blank-line-boundary",
-      "question": "Which compatibility mode and migration covers a new blank-line terminator?",
-      "implemented": false
+      "question": "Shared blank-line terminator is decided; specify Cite compatibility/migration before changing its 0.6.2 reader.",
+      "implemented": false,
+      "ownerDecision": "blank line terminates shared tags; Cite 0.6.2 baseline remains different"
     },
     {
       "id": "balanced-nesting",
       "question": "Keep balanced unquoted nesting a separate scanner/adapter/import-offset change?",
       "implemented": false
     }
-  ]
+  ],
+  "ownerDecisions": {
+    "source": "https://github.com/randal-cox/draft.inator/blob/935f040/docs/tag-language.md#7-decisions",
+    "recordedByOwner": "2026-12-27",
+    "verifiedAtCommit": "935f0403649b03fb655d8147a3fd475099617658",
+    "canonicalOptionSeparator": "|",
+    "legacySpaceOptions": "remain readable through 0.x when actually used by a host",
+    "blankLineTerminatesSharedTag": true,
+    "plainSaveRewrites": false,
+    "dialogEditMayWriteNewSpellingWithNotice": true,
+    "citeGrammarChangedByThisFixture": false
+  },
+  "draftBlock": {
+    "repository": "https://github.com/randal-cox/draft.inator",
+    "commit": "935f0403649b03fb655d8147a3fd475099617658",
+    "path": "src/blocks/citation.js",
+    "sha256": "71914e1bc6a321f74ca7de5bd235074898fafea7da7eec09ce809ff94511b887",
+    "scope": "Pinned block VM rehearsal, not the Draft application, release or generic shared-tag reader",
+    "works": [
+      {
+        "id": "work",
+        "title": "Synthetic work",
+        "note": "Mori 2001"
+      }
+    ],
+    "cases": [
+      {
+        "id": "unfinished-quote-remains-source",
+        "source": "{cite work cue:\"unfinished}",
+        "expectedSource": "{cite work cue:\"unfinished}"
+      },
+      {
+        "id": "quoted-nesting-opens-and-preserves",
+        "source": "{cite work | prefix:\"see {ref eq:a}\"}",
+        "expectedSource": "{cite work | cue:\"Mori 2001\" | prefix:\"see {ref eq:a}\"}"
+      },
+      {
+        "id": "malformed-then-valid-marker",
+        "source": "A {cite work cue:\"unfinished} then {cite work}.",
+        "expectedSource": "A {cite work cue:\"unfinished} then {cite work | cue:\"Mori 2001\"}."
+      }
+    ]
+  }
 }

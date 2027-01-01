@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import vm from 'node:vm';
 import * as sourceCompiler from '../src/compiler.mjs';
 import * as sourceMarkup from '../src/markup.mjs';
 import * as sourceTools from '../src/tools.mjs';
@@ -55,4 +57,20 @@ for(const adapter of adapters){
   results.push(adapter.name+'/'+item.id);
  }
 }
-console.log(JSON.stringify({status:'PASS',node:process.version,fixture:fixture.schema,cases:fixture.cases.length,adapterRuns:results.length,proposalDecisionsPending:fixture.pendingDecisions.map(item=>item.id)}));
+// Optional exact owner-code check: no installed Draft dependency or application content.
+let draftBlock={status:'not run',reason:'Set CITE_DRAFT_BLOCK to the declared pinned block file.'};
+if(process.env.CITE_DRAFT_BLOCK){
+ const pin=fixture.draftBlock,source=await readFile(process.env.CITE_DRAFT_BLOCK,'utf8');
+ assert.equal(createHash('sha256').update(source).digest('hex'),pin.sha256,'Draft block must match the declared owner pin');
+ const captured={},window={DRAFT_WORKS:structuredClone(pin.works),DRAFT_TOPICS:[]};
+ window.CMS={registerEditorComponent:block=>{captured[block.id]=block;}};
+ vm.runInNewContext(source,{window,CMS:window.CMS},{timeout:1000,filename:pin.path});
+ const block=captured.citation;assert(block,'Citation block registered');
+ const roundtrip=text=>text.replace(new RegExp(block.pattern.source,'g'),(raw,body)=>block.toBlock(block.fromBlock([raw,body])));
+ for(const item of pin.cases){
+  const result=roundtrip(item.source);assert.equal(result,item.expectedSource,item.id);
+  assert.equal(roundtrip(result),result,item.id+' second pass');
+ }
+ draftBlock={status:'PASS',commit:pin.commit,cases:pin.cases.length,scope:pin.scope};
+}
+console.log(JSON.stringify({status:'PASS',node:process.version,fixture:fixture.schema,cases:fixture.cases.length,adapterRuns:results.length,draftBlock,proposalDecisionsPending:fixture.pendingDecisions.map(item=>item.id)}));

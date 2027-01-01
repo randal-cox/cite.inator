@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Record accepted shared-tag decisions and add an optional hash-pinned Draft block rehearsal for repaired quote/nesting cases. The 24-case Cite baseline and current parser behavior remain unchanged.
+
 - Run unit test files serially so timing regressions are measured without competing test workloads; existing budgets and assertions are unchanged.
 
 - Adopt unmodified Masthead 0.0.1 for the learning website navigation, footer and citation/license/credits pages. Preserve full-width tools, public routes and offline downloads; website deployment is pending maintainer acceptance.

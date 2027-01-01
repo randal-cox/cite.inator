@@ -1,6 +1,6 @@
 # Scholarly evidence workstream
 
-**Status: owner coordination and fixture-only planning; claim checking is scheduled after draft1.0.** Randal confirmed the sequence: shared tag language → source-material attachments → claim checking with human responsibility. This workstream has no assigned release version. Published 0.6.2 and its verified draft adoption are complete; they are not prerequisites to reopen.
+**Status: owner coordination and fixture-only planning; claim checking retains Randal’s later gate.** Randal confirmed the sequence: shared tag language → source-material attachments → claim checking with human responsibility. This workstream has no assigned release version. Published 0.6.2 and its verified draft adoption are complete; they are not prerequisites to reopen.
 
 The [shared PRD](../design/shared-citation-evidence-prd.md) remains the product vision and requirements. This file owns the current execution sequence, acceptance boundaries and compatibility review. Draft's [PR132](https://github.com/randal-cox/draft.inator/pull/132) owns its proposed tag-language text. Avoid separately edited copies of either specification.
 
@@ -25,7 +25,7 @@ Contribution history and scoreboard projections follow the same attributed recor
 
 ## Stage 1: cite compatibility review
 
-Reviewed against cite `701fd20a9d55e34641a1331f2e892b9b71db8beb` (0.6.2 implementation) and draft's proposal at `ab36e4cba8da8ddca004d6cb563f1885c7ffe2cb`. The observations below were exercised through public compiler/scanner/writer APIs on Node22.24.0. No source was changed for these probes.
+Reviewed against cite `701fd20a9d55e34641a1331f2e892b9b71db8beb` (0.6.2 implementation) and draft's proposal at `ab36e4cba8da8ddca004d6cb563f1885c7ffe2cb`. The observations below were exercised through public compiler/scanner/writer APIs on Node 22.24.0. No source was changed for these probes.
 
 | Proposed change | Observed current contract | Recommended treatment |
 | --- | --- | --- |
@@ -59,9 +59,9 @@ The [shared fixture JSON](../../fixtures/shared-citation-compatibility.json) car
 node scripts/check-shared-citation-fixtures.mjs
 ```
 
-Local result: **PASS**, 24 cases × 2 adapters = 48 runs, Node22.24.0. Cases cover optional/quoted/grouped fields, preserving separators and unknown source fields during cue edits, explicit local IDs, code/HTML-comment exclusion, exact UTF-16 edits after an astral character, single-newline/blank-line baseline, unfinished quotes, supported quoted nesting versus unsupported unquoted nesting, and private-comment omission from text/HTML/Markdown results. Annotation is checked for second-pass stability.
+Local result: **PASS**, 24 cases × 2 adapters = 48 runs, Node 22.24.0. Cases cover optional/quoted/grouped fields, preserving separators and unknown source fields during cue edits, explicit local IDs, code/HTML-comment exclusion, exact UTF-16 edits after an astral character, single-newline/blank-line baseline, unfinished quotes, supported quoted nesting versus unsupported unquoted nesting, and private-comment omission from text/HTML/Markdown results. Annotation is checked for second-pass stability.
 
-Draft can consume the JSON through its own adapter; the source runner is a reference, not a required dependency. `pendingDecisions` lists the proposed host collision policy, new-writer convention, structural-ID policy, blank-line boundary and balanced nesting without executable future expectations. A passed baseline does not approve those proposals. [Draft independently ran all24 cases against its vendored0.6.2 bundles](https://github.com/randal-cox/draft.inator/pull/132#issuecomment-8104375816) at `fbacfc571cbc513354364470f71e462d9dc7f555`, with its own adapter. This is adopter verification of the bundle baseline/exchange format, not approval of the proposed grammar or completion of stage1. Draft's own block had two real differences: malformed unfinished quotes can be rewritten, and quoted nested tags cannot be opened in the form. Two other differences only add the block-owned cue; three cases are compiler-only. Draft owns those block fixes. Blank-line preservation remains part of the language decision.
+Draft can consume the JSON through its own adapter; the source runner is a reference, not a required dependency. `pendingDecisions` lists the proposed host collision policy, new-writer convention, structural-ID policy, blank-line boundary and balanced nesting without executable future expectations. A passed baseline does not approve those proposals. [Draft independently ran all 24 cases against its vendored0.6.2 bundles](https://github.com/randal-cox/draft.inator/pull/132#issuecomment-8104375816) at `fbacfc571cbc513354364470f71e462d9dc7f555`, with its own adapter. This is adopter verification of the bundle baseline/exchange format, not approval of the proposed grammar or completion of stage1. Draft's own block had two real differences: malformed unfinished quotes can be rewritten, and quoted nested tags cannot be opened in the form. Two other differences only add the block-owned cue; three cases are compiler-only. Draft reports those block fixes merged in PR184, and the current pinned block rehearsal below verifies them. The original historical receipt remains unchanged. Blank-line compatibility remains a Cite implementation/migration decision after the shared grammar decision.
 
 ## Stage 2 readiness observations
 
@@ -108,3 +108,18 @@ For per-document staged bindings, draft recommends retaining work-targeted bindi
 - **Partner evidence received:**24 fixture cases verified by draft's vendored bundles; material/review hooks and fields reviewed by source inspection only. Do not label the unexecuted rehearsals adopter-verified.
 - **Next bounded work:** shared-language decisions and Docs' project-bibliography/material seam, following owner guidance. Claim checking stays after1.0 planning with synthetic fixtures; no new public review API, real provider, manuscript migration or live activation follows from this catch-up.
 - **Maintainer decision before incompatible implementation:** whether canonical pipes are a new-writing convention while existing optional-pipe/custom-keyword behavior remains supported, or a deliberate migration target. The present recommendation preserves existing readers and ordinary edits.
+
+## Current loop and owner update
+
+The [bounded outstanding-work queue](cite-work-loop.md) owns current execution after Randal resumed the loop. Agent Mail reply `mail-e6fc4932-57ea-4eb6-9981-457bf13832dd` confirms Draft PR184 fixed unfinished quotes and quoted nested values on main (not a Draft release). Cite independently tested the exact `935f0403649b03fb655d8147a3fd475099617658` block in a VM with synthetic works: malformed input stays unchanged, quoted nested text survives with its generated cue, a later valid marker remains actionable, and second passes are stable. This is block-code verification, not application or adopter release acceptance.
+
+The fixture now includes additive `ownerDecisions` and `draftBlock` fields, leaving all 24 Cite 0.6.2 baseline expectations intact. To reproduce:
+
+```sh
+# Obtain the block at the declared Draft commit, without private application data.
+CITE_DRAFT_BLOCK=/path/to/that/citation.js node scripts/check-shared-citation-fixtures.mjs
+```
+
+The runner rejects bytes that differ from the declared SHA-256, then runs the existing 48 source/copied checks plus 3 owner-block cases. Current result: PASS on Node 22.24.0. No Draft package/runtime dependency or public grammar change is introduced. The optional block check is explicitly reported as not run when no path is supplied.
+
+Randal’s accepted [Draft grammar decisions](https://github.com/randal-cox/draft.inator/blob/935f040/docs/tag-language.md#7-decisions) supersede the earlier pending-proposal description: pipes are canonical, blank lines terminate shared tags, actual host legacy spellings remain readable through 0.x, and plain saves do not rewrite. Cite’s current parser behavior is preserved; broad keyword rejection, structural local-ID changes and balanced unquoted nesting remain suggestions, not approved implementation. Draft reports its next planned release is 0.7 and no 1.0 schedule, so later claim checking must not acquire an inferred date.
