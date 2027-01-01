@@ -128,6 +128,8 @@ The preview.7 Guide review expands readable authoring syntax, makes the author/s
 
 Preview.7 now implements the cite-side composed-import seams: validated opaque source ranges, revision binding and a pure review classifier, alongside cue/comment/readable-source notation and reviewed documentation. Exact current evidence and remaining adopter/host/final-release gates are recorded in [the milestone](docs/milestones/0.6.0.md#current-preview7-status). Draft owns the shared Markdown projection, figures, numbering and transaction; reusable math remains internal until a second adopter justifies extraction.
 
-## Unversioned hover-focus patch candidate
+## 0.6.3 hover-focus patch candidate
 
-The [isolated patch record](docs/milestones/hover-focus-patch.md) prepares the shadow-editor hover repair on released0.6.2 alone. Unit and focused browser checks pass; version selection, final release checks and publication remain pending maintainer decision. No experimental material/review API is included.
+The [isolated patch record](docs/milestones/hover-focus-patch.md) prepares the shadow-editor hover repair on released0.6.2 alone. Unit and focused browser checks pass; Randal requested ASAP completion;0.6.3 is being prepared. Final checks and publication acceptance remain pending. No experimental material/review API is included.
+
+Current versioned candidate and release gates: [0.6.3](docs/milestones/0.6.3.md).

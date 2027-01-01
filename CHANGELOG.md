@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.6.3 — Hover-focus repair
+
+Release candidate; publication pending maintainer acceptance.
 
 - Preserve the active editor and caret through open shadow roots when a citation panel opens on hover. Click and keyboard opening still focus the panel heading.
 
