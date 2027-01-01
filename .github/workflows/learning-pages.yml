@@ -29,8 +29,8 @@ jobs:
       - run: npm test
       - run: npm run build:learn
       - run: npx playwright-core install --with-deps chromium --only-shell
-      - run: npm run test:browser
       - run: npm run test:learn
+      - run: npm run test:browser
       - run: node scripts/checkin.mjs
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4

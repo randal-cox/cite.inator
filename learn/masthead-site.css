@@ -9,3 +9,5 @@
 .guide-embedded .learning-site>.mast,.guide-embedded .learning-site>.foot{display:none}
 .guide-embedded .learning-site>main{padding:1rem;max-width:none}
 @media(max-width:600px){.learning-site>.mast .brand strong{font-size:1.25rem}.learning-site>.mast .brand small{font-size:.76rem}}
+/* Preserve the shared labels on narrow screens with wider system fonts. */
+@media(max-width:360px){.learning-site>.mast nav{gap:0}}
