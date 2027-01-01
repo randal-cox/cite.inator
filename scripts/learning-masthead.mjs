@@ -35,11 +35,12 @@ export async function verifyMastheadSource(){
 async function projects(root){
  const results=[
   {name:'Masthead.inator',href:'https://github.com/randal-cox/masthead.inator',by:'Masthead.inator contributors',version:'0.0.1',license:'MIT',text:'assets/masthead/LICENSE',what:'The shared website shell, menus, citation formats and information pages.'},
-  {name:'draft.inator',href:'https://github.com/randal-cox/draft.inator',by:'Randal Cox and contributors',version:'Pinned editor recipe',license:'MIT',text:'host/DRAFT_LICENSE.txt',what:'The editor in the worked integration recipe.'},
-  {name:'DOMPurify',href:'https://github.com/cure53/DOMPurify',by:'Cure53 and contributors',version:JSON.parse(await readFile('node_modules/dompurify/package.json','utf8')).version,license:'Apache-2.0 OR MPL-2.0',text:'assets/LEARNING_THIRD_PARTY.txt',what:'Sanitizes the Playground’s editable HTML preview.'}
+  {name:'draft.inator',href:'https://github.com/randal-cox/draft.inator',by:'Randal Cox and contributors',version:'0.3.0',license:'MIT',text:'host/DRAFT_LICENSE.txt',what:'The editor in the worked integration recipe.'},
+  {name:'DOMPurify',href:'https://github.com/cure53/DOMPurify',by:'Cure53 and contributors',version:JSON.parse(await readFile('node_modules/dompurify/package.json','utf8')).version,license:'Apache-2.0 OR MPL-2.0',text:'assets/LEARNING_THIRD_PARTY.txt',more:[['DOMPurify’s MPL-2.0 alternative','assets/licenses/dompurify-mpl.txt']],what:'Sanitizes the Playground’s editable HTML preview.'}
  ];
  const entries=[['parse5','LICENSE','HTML parsing'],['marked','LICENSE.md','Markdown rendering'],['entities','LICENSE','HTML entity parsing'],['@noble/hashes','LICENSE','Exact-input content hashes'],['fflate','LICENSE','Local ZIP and native-document archives'],['@xmldom/xmldom','LICENSE','Native-document XML parsing'],['pdfjs-dist','LICENSE','Local PDF text extraction'],['@citation-js/core','LICENSE.md','Bibliography interchange'],['@citation-js/plugin-bibtex','LICENSE.md','BibTeX parsing'],['@citation-js/plugin-ris','LICENSE.md','RIS parsing'],['@citation-js/name','../core/LICENSE.md','Bibliographic names'],['@citation-js/date','../core/LICENSE.md','Bibliographic dates'],['moo','LICENSE','Bibliography tokenization'],['sync-fetch-undici','LICENSE','Bibliography adapter support'],['whatwg-mimetype','LICENSE.txt','Bibliography media-type parsing']];
  await mkdir(root+'/assets/licenses',{recursive:true});
+ await copyFile('node_modules/dompurify/LICENSE-MPL',root+'/assets/licenses/dompurify-mpl.txt');
  for(const [name,file,what] of entries){
   const pkg=JSON.parse(await readFile(`node_modules/${name}/package.json`,'utf8')),licensePath='assets/licenses/'+name.replaceAll('/','-').replace('@','')+'.txt';
   await copyFile(`node_modules/${name}/${file}`,root+'/'+licensePath);
@@ -48,6 +49,12 @@ async function projects(root){
   if(!/^https?:\/\//.test(href))href='https://github.com/'+href;
   results.push({name,href,by:typeof pkg.author==='string'?pkg.author:pkg.author?.name||name+' contributors',version:pkg.version,license:typeof pkg.license==='string'?pkg.license:'See license',text:licensePath,what:what+'.'});
  }
+ const logos=JSON.parse(await readFile('learn/vendor/project-logos/SOURCE.json','utf8'));
+ await mkdir(root+'/assets/project-logos',{recursive:true});
+ for(const entry of logos.files){const bytes=await readFile('learn/vendor/project-logos/'+entry.file);if(createHash('sha256').update(bytes).digest('hex')!==entry.sha256)throw Error('Project logo pin changed: '+entry.file);await writeFile(root+'/assets/project-logos/'+entry.file,bytes);}
+ await copyFile('learn/vendor/project-logos/SOURCE.json',root+'/assets/project-logos/SOURCE.json');
+ const named={'Masthead.inator':'masthead.svg','draft.inator':'draft.svg',parse5:'parse5.png',marked:'marked.svg','pdfjs-dist':'pdfjs.svg'};
+ for(const project of results){const logo=named[project.name]||(project.name.startsWith('@citation-js/')?'citation-js.png':null);if(logo)project.logo='assets/project-logos/'+logo;}
  return results;
 }
 export async function applyLearningMasthead({root='site',routes,version,description}){
@@ -58,7 +65,8 @@ export async function applyLearningMasthead({root='site',routes,version,descript
  await copyFile('learn/masthead-site.css',root+'/masthead-site.css');
  const site=learningSite({version,projects:await projects(root)}),citation=readCitation(await readFile('CITATION.cff','utf8'));
  if(citation.version!==version||citation.title!=='cite.inator')throw Error('Site citation and package identity disagree.');
- const texts=new Map();for(const file of [site.license.text,...site.uses.projects.map(p=>p.text)])texts.set(file,await readFile(root+'/'+file,'utf8'));
+ const texts=new Map();for(const file of [site.license.text,...site.uses.projects.flatMap(p=>[p.text,...(p.more??[]).map(([,file])=>file)])])texts.set(file,await readFile(root+'/'+file,'utf8'));
+ texts.set('site/pages/license-summary.html',await readFile('learn/license-summary.html','utf8'));
  const read=file=>{if(!texts.has(file))throw Error('Undeclared site notice: '+file);return texts.get(file);};
  const info={
   [site.cite.page]:{title:'How to cite · cite.inator',body:citeBody(site,citation)},
@@ -94,10 +102,11 @@ export async function applyLearningMasthead({root='site',routes,version,descript
     const footer=find(bodyNode,'footer');if(footer)body+='<aside class="upstream-credit">'+serialize(footer)+'</aside>';
    }
   }
-  styles=info[route]?['masthead-site.css']:[...new Set(['assets/masthead/masthead.css','learning.css',...styles,'assets/citation-inspector.css','masthead-site.css'])];
+  const sharedPage=Boolean(info[route]||route==='index.html');
+  styles=sharedPage?['masthead-site.css']:[...new Set(['assets/masthead/masthead.css','learning.css',...styles,'assets/citation-inspector.css','masthead-site.css'])];
   scripts=[...new Set([...scripts,'assets/learning-footer.mjs'])];
   const depth=route.split('/').length-1,prefix=depth?'../'.repeat(depth):'./';
-  const page=info[route]?shell(site,{title,description:esc(description),body,kind:kind+' information-page',styles,scripts,csp}):`<!doctype html>
+  const page=sharedPage?shell(site,{title,description:esc(description),body,kind:kind+' information-page',styles,scripts,csp}):`<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="${csp}"><title>${title}</title><meta name="description" content="${esc(description)}"><link rel="icon" href="@${site.icon}">${styles.map(s=>'<link rel="stylesheet" href="@'+s+'">').join('')}<script src="@${site.kit}kit.js" defer></script></head><body class="${esc(kind)}">${masthead(site)}<main id="main"${mainAttrs}>${body}</main>${footer(site)}${scripts.map(s=>'<script '+(/\.mjs$/.test(s)?'type="module" ':'')+'src="@'+s+'"></script>').join('')}</body></html>`;
   let html=rooted(page,prefix);
   if(refresh.length)html=html.replace('</head>',refresh.map(node=>serializeOuter(node)).join('')+'\n</head>');

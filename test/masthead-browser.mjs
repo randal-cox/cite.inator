@@ -23,9 +23,9 @@ for(const route of routes.filter(x=>x.endsWith('.html'))){
   assert(!Object.keys(attrs).some(a=>/^on/i.test(a)),route+' has no inline event handler');
   if(node.tagName==='meta'&&attrs['http-equiv']==='Content-Security-Policy'){csp=true;assert(attrs.content.includes("script-src 'self'"));assert(attrs.content.includes("style-src 'self'"));assert(!attrs.content.includes('unsafe-inline'));}
  });assert.equal(mains,1,route);assert(csp,route+' strict CSP');
- assert.equal(html.includes('assets/masthead/kit.css'),['built-with.html','license.html','how-to-cite.html'].includes(route),route+' uses only the needed kit styles');
+ assert.equal(html.includes('assets/masthead/kit.css'),['index.html','built-with.html','license.html','how-to-cite.html'].includes(route),route+' uses only the needed kit styles');
 }
-const types={js:'text/javascript',mjs:'text/javascript',css:'text/css',json:'application/json',svg:'image/svg+xml',txt:'text/plain'};
+const types={js:'text/javascript',mjs:'text/javascript',css:'text/css',json:'application/json',svg:'image/svg+xml',png:'image/png',txt:'text/plain'};
 const server=createServer(async(req,res)=>{const path=new URL(req.url,'http://localhost').pathname;if(!/^\/cite\.inator\/(?:[\w.-]+\/)*[\w.-]*$/.test(path)||path.split('/').includes('..'))return res.writeHead(404).end();let file=path.slice('/cite.inator/'.length);if(!file||file.endsWith('/'))file+='index.html';try{res.setHeader('Content-Type',types[file.split('.').pop()]||'text/html');res.end(await readFile('site/'+file));}catch{res.writeHead(404).end();}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const browser=await chromium.launch({headless:true,executablePath:process.env.CITATION_CHROME});
@@ -51,29 +51,36 @@ try{
  }
  for(const colorScheme of ['light','dark'])for(const width of [1400,820,390,320]){
   await page.emulateMedia({colorScheme});await page.setViewportSize({width,height:900});
-  for(const route of ['','import/','import/bibliography.html','about.html','guide.html','host/','how-to-cite.html','built-with.html','license.html']){
+  for(const route of ['','playground.html','import/','import/bibliography.html','about.html','guide.html','host/','how-to-cite.html','built-with.html','license.html']){
    await page.goto(origin+route);await page.locator('.mast .brand img').waitFor();
    assert.equal(await page.locator('.mast img').evaluateAll(nodes=>nodes.every(n=>n.complete&&n.naturalWidth>0)),true,route+' local marks');
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`${route} ${width} ${colorScheme}`);
+   if(route==='')assert(await page.locator('main pre').evaluateAll(nodes=>nodes.every(n=>n.scrollWidth<=n.clientWidth+1)),'home citation example wraps');
    if(width<=390){const edges=await page.locator('.mast').evaluate(n=>({brand:n.querySelector('.brand').getBoundingClientRect().right,cite:n.querySelector('.cite-link').getBoundingClientRect().left}));assert(edges.brand<=edges.cite+.5,`${route||'index.html'} ${width}px ${colorScheme}: tagline and citation link remain separate ${JSON.stringify(edges)}`);}
    const menu=page.locator('.mast .menu'),summary=menu.locator(':scope>summary');await summary.click();assert(await menu.evaluate(n=>n.open));
    const bounds=await menu.locator('ul').boundingBox();assert(bounds.x>=0&&bounds.x+bounds.width<=width+.5,route+' menu stays on screen');
    await menu.locator('a').first().focus();await page.keyboard.press('Escape');assert.equal(await menu.evaluate(n=>n.open),false);assert(await summary.evaluate(n=>n===document.activeElement));
    await summary.click();await page.locator('.mast .cite-link').focus();assert.equal(await menu.evaluate(n=>n.open),false);
   }
-  await page.goto(origin);await page.locator('#result [data-ci-record]').first().waitFor();
+  await page.goto(origin+'playground.html');await page.locator('#result [data-ci-record]').first().waitFor();
   await page.screenshot({path:`.inator/evidence/masthead/playground-${width}-${colorScheme}.png`,fullPage:width===390});
  }
  await page.goto(origin);await page.keyboard.press('Tab');assert.equal(await page.locator('.skip').evaluate(n=>n===document.activeElement),true);await page.keyboard.press('Enter');assert.equal(new URL(page.url()).hash,'#main');
+ await page.goto(origin);assert(await page.getByRole('heading',{name:'Turn a source into a citation readers can use.',exact:true}).isVisible());
+ assert.equal(await page.getByRole('link',{name:'Try a citation',exact:true}).getAttribute('href'),'./playground.html?example=first');await page.getByRole('link',{name:'Try a citation',exact:true}).click();await page.locator('#result [data-ci-record]').first().waitFor();assert.equal(new URL(page.url()).pathname,'/cite.inator/playground.html');assert.equal(await page.locator('[data-example=first][aria-pressed=true]').count(),1);
+ await page.locator('.mast .brand').click();assert.equal(page.url(),origin);
+ await page.goto(origin+'?example=filters&preserved=a%26b#playground');await page.locator('[data-example=filters][aria-pressed=true]').waitFor({state:'attached'});assert.equal(new URL(page.url()).searchParams.get('preserved'),'a&b');assert.equal(new URL(page.url()).hash,'#playground');
+ await page.goto(origin+'#playground');await page.locator('#result [data-ci-record]').first().waitFor();assert.equal(new URL(page.url()).pathname,'/cite.inator/playground.html');
  await page.goto(origin+'guide.html');assert.equal(await page.locator('.mast [aria-current=page]').textContent(),'Guide');
  await page.goto(origin+'about.html');assert.equal(await page.locator('.mast .menu.here').count(),1);
+ await page.goto(origin+'license.html');assert(await page.getByRole('heading',{name:'What the licenses mean together',exact:true}).isVisible());assert.match(await page.locator('main').textContent(),/MPL-2.0/);assert.match(await page.locator('main').textContent(),/Apache-2.0/);
  await page.goto(origin+'how-to-cite.html');assert.equal(await page.locator('.cite-link').getAttribute('aria-current'),'page');
  for(const [name,text] of citations(citation)){
   assert.equal(await page.locator('#'+name.toLowerCase()).textContent(),text);
   await page.getByRole('button',{name:'Copy '+name,exact:true}).click();assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),text);
  }
- await page.goto(origin+'built-with.html');assert.equal(await page.locator('section.use').count(),18);await page.locator('section.use').first().locator('summary').click();assert.match(await page.locator('section.use').first().locator('pre').textContent(),/MIT License/);
- assert.match(await readFile('site/notices.txt','utf8'),/Masthead.inator \(0.0.1\)/);
+ await page.goto(origin+'built-with.html');assert.equal(await page.locator('section.use').count(),18);assert.equal(await page.locator('section.use img.logo').count(),10);assert(await page.locator('section.use img.logo').evaluateAll(nodes=>nodes.every(n=>n.complete&&n.naturalWidth>0)));await page.locator('section.use').first().locator('summary').click();assert.match(await page.locator('section.use').first().locator('pre').textContent(),/MIT License/);
+ assert.match(await readFile('site/notices.txt','utf8'),/Masthead.inator \(0.0.1\)/);assert.match(await readFile('site/notices.txt','utf8'),/Mozilla Public License/);assert.deepEqual(await readFile('site/assets/licenses/dompurify-mpl.txt'),await readFile('node_modules/dompurify/LICENSE-MPL'));
  assert.deepEqual(errors,[]);assert.deepEqual(violations,[]);assert.deepEqual(remote,[]);
- console.log('Masthead PASS',browser.version(),': pinned kit;32 strict-CSP pages; shared chrome; all routes at1300/375; project-base links; 9 routes ×4 widths ×2 schemes; menus/Escape/focusout/skip/current page;4 clipboard citations; notices; no unexpected remote requests (live-route network blocked).');
+ console.log('Masthead PASS',browser.version(),': pinned kit;33 strict-CSP pages; shared chrome; all routes at1300/375; project-base links; 10 routes ×4 widths ×2 schemes; menus/Escape/focusout/skip/current page;4 clipboard citations; notices; no unexpected remote requests (live-route network blocked).');
 }finally{await browser.close();await new Promise(r=>server.close(r));}

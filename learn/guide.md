@@ -101,7 +101,7 @@ The [offline learning site](./citation-learning-site.zip) includes the playgroun
 
 The [complete notation reference](./notation.html) covers every marker option, directive, escape rule, scope and compatibility form.
 
-[Open the playground](./index.html#playground), select **First citation**, and edit its sentence. Write a DOI or ISBN in the marker; you do not need to invent a local record ID or type a JSON reference. The examples include saved metadata so they work offline.
+[Open the playground](./playground.html#playground), select **First citation**, and edit its sentence. Write a DOI or ISBN in the marker; you do not need to invent a local record ID or type a JSON reference. The examples include saved metadata so they work offline.
 
 ```text
 A claim {cite doi:10.1371/journal.pmed.0020124}.

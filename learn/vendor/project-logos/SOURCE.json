@@ -1,0 +1,62 @@
+{
+  "purpose": "Unmodified canonical project marks, used to identify credited dependencies. Original names and marks remain their owners’.",
+  "files": [
+    {
+      "file": "masthead.svg",
+      "project": "Masthead.inator",
+      "repository": "randal-cox/masthead.inator",
+      "commit": "fb9d3bbade6ab958b7d42176b84a8d471e733784",
+      "path": "site/mark.svg",
+      "license": "MIT",
+      "sha256": "5d06d98039d80cb775e5ac1af00f6ed05df016f4679c6258640dce347c724b84",
+      "source": "https://github.com/randal-cox/masthead.inator/blob/fb9d3bbade6ab958b7d42176b84a8d471e733784/site/mark.svg"
+    },
+    {
+      "file": "draft.svg",
+      "project": "draft.inator",
+      "repository": "randal-cox/draft.inator",
+      "commit": "1aa1076dafc309b0c99c02ac93200c576f03551b",
+      "path": "site/mark.svg",
+      "license": "MIT",
+      "sha256": "4759d695abda7d7389a1f5596f77065d83f231e1e0db83b6a01bbe2143b80df4",
+      "source": "https://github.com/randal-cox/draft.inator/blob/1aa1076dafc309b0c99c02ac93200c576f03551b/site/mark.svg"
+    },
+    {
+      "file": "pdfjs.svg",
+      "project": "PDF.js",
+      "repository": "mozilla/pdf.js",
+      "commit": "b9c0951e2d3077092c032c47caa17a8227714a4c",
+      "path": "docs/contents/images/logo.svg",
+      "license": "Apache-2.0",
+      "sha256": "f6d5f43b3a055eb08048cb9baffa706d7f5e6adb34c64b84b3ac10496626e7e3",
+      "source": "https://github.com/mozilla/pdf.js/blob/b9c0951e2d3077092c032c47caa17a8227714a4c/docs/contents/images/logo.svg"
+    },
+    {
+      "file": "parse5.png",
+      "project": "parse5",
+      "repository": "inikulin/parse5",
+      "commit": "f357ca3242975b954743aad5a10becff0d27ac53",
+      "path": "media/logo.png",
+      "license": "MIT",
+      "sha256": "2ee4ae5404648cb6aefd13da0b6f883337fba57dc068048a2bd33df3eee87863",
+      "source": "https://github.com/inikulin/parse5/blob/f357ca3242975b954743aad5a10becff0d27ac53/media/logo.png"
+    },
+    {
+      "file": "marked.svg",
+      "project": "marked",
+      "repository": "markedjs/marked",
+      "commit": "244941a19225303f94aa60cb728373dc56e1dadf",
+      "path": "docs/img/logo-black.svg",
+      "license": "MIT",
+      "sha256": "a9a11fca8ea7f562523f4f5c43c613ae181b67b08f03ef6a73a18d84f8c5f912",
+      "source": "https://github.com/markedjs/marked/blob/244941a19225303f94aa60cb728373dc56e1dadf/docs/img/logo-black.svg"
+    },
+    {
+      "file": "citation-js.png",
+      "project": "Citation.js",
+      "source": "https://citation.js.org/static/img/square_logo_medium.png",
+      "sha256": "ca1ccc41efcb5815cedcae08a079cf20ad30db1ddad12abc6cfbbb037d4bb413",
+      "license": "Project mark, retained for identification; code license does not grant trademark rights."
+    }
+  ]
+}

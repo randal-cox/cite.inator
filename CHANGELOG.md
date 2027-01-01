@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Introduce Cite through use cases before the Playground, preserving published example links. Add official project marks to Built with and a summary of the combined MIT/BSD/Apache license obligations, including DOMPurify’s dual-license choice.
+
 - Use “Every claim. Every source.” as the shared website tagline and single-line GitHub banner copy.
 
 - Give the GitHub README a native vector masthead, large website/Playground buttons, a concise overview and graphical Guide/Import/Download links.

@@ -16,7 +16,10 @@ import {describeCitation} from '../src/tools.mjs';
 import {zipSync} from 'fflate';
 await rm('site',{recursive:true,force:true});
 await mkdir('site/assets',{recursive:true});
-for(const file of ['index.html','learning.css'])await copyFile(`learn/${file}`,`site/${file}`);
+await copyFile('learn/home.html','site/index.html');
+await copyFile('learn/index.html','site/playground.html');
+for(const file of ['learning.css','home.mjs'])await copyFile(`learn/${file}`,`site/${file}`);
+await copyFile('learn/home-source.png','site/assets/source-inspector.png');
 for(const file of ['citation-library.mjs','citation-inspector.mjs','citation-inspector.css','citation-compiler.mjs','citation-tools.mjs','citation-import.mjs','citation-import-files.mjs','citation-pdf.worker.mjs','LICENSE','THIRD_PARTY_LICENSES.txt'])await copyFile(`dist/${file}`,`site/assets/${file}`);
 await copyFile('demos/static/tag-book.svg','site/assets/book.svg');
 const {version,author,description}=JSON.parse(await readFile('package.json','utf8'));
@@ -35,7 +38,7 @@ const siteOccurrences=createSiteOccurrenceIndex(articles.map(article=>({href:'./
 await writeFile('site/records.json',JSON.stringify({...cache,siteOccurrences}));
 await mkdir('site/examples',{recursive:true});
 await writeFile('site/examples/reader.mjs',`import {initializeCitationInspector} from '../assets/citation-inspector.mjs';\nconst data=await fetch('../records.json').then(r=>r.json());\ninitializeCitationInspector(document.querySelector('citation-inspector'),{cache:{schema:'citation-inator.cache.v1',records:data.records},accessStorageKey:'citation-inator-learning-access'});`);
-for(const article of articles)await writeFile('site/examples/'+article.id+'.html',`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${article.label} · cite.inator</title><link rel="stylesheet" href="../learning.css"><link rel="stylesheet" href="../assets/citation-inspector.css"></head><body><header><a class="brand" href="../">${brandIconMarkup}cite.inator</a><nav aria-label="Examples"><a href="./article-one.html">Article one</a><a href="./article-two.html">Article two</a><a href="../?example=site">Bibliography</a><a href="../guide.html">Guide</a></nav></header><main><h1>${article.label}</h1><citation-inspector>${article.result.html}</citation-inspector><details><summary>Source</summary><pre>${escapeHTML(article.source)}</pre></details></main><script type="module" src="./reader.mjs"></script></body></html>`);
+for(const article of articles)await writeFile('site/examples/'+article.id+'.html',`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${article.label} · cite.inator</title><link rel="stylesheet" href="../learning.css"><link rel="stylesheet" href="../assets/citation-inspector.css"></head><body><header><a class="brand" href="../">${brandIconMarkup}cite.inator</a><nav aria-label="Examples"><a href="./article-one.html">Article one</a><a href="./article-two.html">Article two</a><a href="../playground.html?example=site">Bibliography</a><a href="../guide.html">Guide</a></nav></header><main><h1>${article.label}</h1><citation-inspector>${article.result.html}</citation-inspector><details><summary>Source</summary><pre>${escapeHTML(article.source)}</pre></details></main><script type="module" src="./reader.mjs"></script></body></html>`);
 const starter={version,sourceRef,source:lessons[0].source,records:{schema:'citation-inator.cache.v1',records:records.filter(record=>record.id==='ioannidis-2005')},options:{namespace:'starter',citationStyle:'chicago-author-date',activation:'hover'}};
 await writeFile('site/citation-starter.zip',await learningStarter(starter));
 await writeFile('site/citation-npm-starter.zip',await npmLearningStarter(starter));
@@ -151,7 +154,7 @@ for(const route of routes.filter(path=>path.endsWith('.html'))){
  if(!route.startsWith('tools/')&&!route.startsWith('examples/'))continue;
  let html=await readFile('site/'+route,'utf8');
  if(route.startsWith('tools/'))html=html.replace('<main>','<main><nav class="local-navigation" aria-label="Bibliography examples"><a href="./article-1.html">Article one</a><a href="./article-2.html">Article two</a><a href="./bibliography.html">Shared bibliography</a><a href="./editor-tools.html">Editor tools</a></nav>');
- if(route.startsWith('examples/'))html=html.replace('<main>','<main><nav class="local-navigation" aria-label="Article examples"><a href="./article-one.html">Article one</a><a href="./article-two.html">Article two</a><a href="../?example=site">Shared bibliography</a></nav>');
+ if(route.startsWith('examples/'))html=html.replace('<main>','<main><nav class="local-navigation" aria-label="Article examples"><a href="./article-one.html">Article one</a><a href="./article-two.html">Article two</a><a href="../playground.html?example=site">Shared bibliography</a></nav>');
  await writeFile('site/'+route,html);
 }
 console.log('Masthead integration',await applyLearningMasthead({routes,version,description}));

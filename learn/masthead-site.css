@@ -13,3 +13,13 @@
 @media(max-width:360px){.learning-site>.mast nav{gap:0}}
 
 @media(max-width:600px){.learning-site>.mast>.brand{max-width:calc(100% - 8rem)}.learning-site>.mast .brand small{white-space:normal}}
+/* Public introduction uses the kit's page layout; tools retain their work surfaces. */
+.learning-site.home>main{padding:0}
+.learning-site.home .hero .lede{max-width:36rem}
+.learning-site.home .hero h1{font-size:clamp(2.1rem,4vw,3.1rem)}
+.learning-site.home .hero .small{max-width:34rem}
+.learning-site.home .hero .shot img{aspect-ratio:1280/820;object-fit:cover}
+.learning-site.home .feature pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.learning-site.home .feature pre code{white-space:pre-wrap;overflow-wrap:anywhere}
+.license-scroll-hint{display:none}
+@media(max-width:600px){.license-scroll-hint{display:block;font-size:.9rem;color:var(--muted)}}

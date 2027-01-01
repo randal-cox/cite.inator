@@ -20,7 +20,7 @@ const server=createServer(async(req,res)=>{
   if(path.includes('..')||!/^\/cite\.inator\/(?:(?:assets|examples|import|documents|reference|tools|host)\/)?(?:[\w-]+\/)*[\w.-]*$/.test(path)){res.writeHead(404).end();return;}
   let file=path.slice('/cite.inator/'.length);
   if(!file||file.endsWith('/'))file+='index.html';
-  try{const content=await readFile(new URL('../site/'+file,import.meta.url));res.setHeader('Content-Type',/\.(?:mjs|js)$/.test(file)?'text/javascript':file.endsWith('.css')?'text/css':file.endsWith('.json')?'application/json':file.endsWith('.svg')?'image/svg+xml':'text/html');res.end(content);}catch{res.writeHead(404).end();}
+  try{const content=await readFile(new URL('../site/'+file,import.meta.url));res.setHeader('Content-Type',/\.(?:mjs|js)$/.test(file)?'text/javascript':file.endsWith('.css')?'text/css':file.endsWith('.json')?'application/json':file.endsWith('.svg')?'image/svg+xml':file.endsWith('.png')?'image/png':'text/html');res.end(content);}catch{res.writeHead(404).end();}
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const browser=await chromium.launch({executablePath:process.env.CITATION_CHROME,headless:true});
@@ -32,7 +32,7 @@ try{
   page.on('pageerror',e=>errors.push(e.message));
   page.on('request',req=>{if(!req.url().startsWith('http://127.0.0.1:'))remote.push(req.url());});
   const origin=`http://127.0.0.1:${server.address().port}/cite.inator/`;
-  await page.goto(origin);
+  await page.goto(origin+'playground.html');
   assert.equal(await page.locator('main>h1').innerText(),'Playground');
   assert.equal(await page.locator('[data-example="html"] .example-preview strong').evaluate(node=>getComputedStyle(node).paddingInlineStart),'0px');
   assert(await page.locator('#example-gallery>button').first().evaluate(node=>node.firstElementChild.tagName==='STRONG'&&node.querySelector('.example-preview').textContent.endsWith(' …')));
@@ -305,7 +305,7 @@ try{
     await page.unroute(pattern);
   }
   await page.route('**/records.json',route=>route.fulfill({status:503,body:'Unavailable'}));
-  await page.goto(origin);
+  await page.goto(origin+'playground.html');
   await page.waitForFunction(()=>!document.getElementById('error').hidden);
   assert.match(await page.locator('#error').innerText(),/Reload the page/);
   assert(await page.locator('#download-cache').isDisabled());
@@ -335,7 +335,7 @@ try{
     const buildInfo=JSON.parse(strFromU8(files['citation-learning/BUILD.json']));assert.equal(buildInfo.version,packageInfo.version);
     offlineServer=spawn(process.execPath,['server.mjs'],{cwd:join(offlineDirectory,'citation-learning'),env:{...process.env,PORT:'0'},stdio:['ignore','pipe','pipe']});
     const url=await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('Offline site server did not start')),5000);offlineServer.once('error',reject);offlineServer.stdout.on('data',chunk=>{const match=String(chunk).match(/http:\/\/127\.0\.0\.1:\d+\//);if(match){clearTimeout(timer);resolve(match[0]);}});});
-    await page.goto(url);await page.locator('#result [data-ci-record]').first().waitFor();
+    await page.goto(url);assert(await page.getByRole('heading',{name:'Turn a source into a citation readers can use.',exact:true}).isVisible());await page.locator('.mast nav').getByRole('link',{name:'Playground',exact:true}).click();await page.locator('#result [data-ci-record]').first().waitFor();
     await page.goto(url+'import/');await page.locator('[data-review-group="0"]').waitFor();
     await page.goto(url+'host/');await page.locator('#record-count').filter({hasText:'2 site records'}).waitFor();
     assert(!(await page.locator('#download-bundle').isDisabled()));
