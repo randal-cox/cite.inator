@@ -8,12 +8,20 @@
 
 ## Next
 
-**Hover-focus repair — tested, not released.** Opening a citation on hover preserves the editor’s focus and caret, including inside open shadow roots. A patch release is being prepared; no version is assigned yet.
+**Hover-focus repair — tested, not released.** Opening a citation on hover preserves the editor’s focus and caret, including inside open shadow roots. A small 0.6.3 candidate is being prepared.
+
+**More kinds of sources — planned.** Cite personal communications, websites, videos at a particular time, and other sources through focused forms with only the fields you need. Broader type coverage, timestamp links and style-specific behavior remain planned.
+
+**Zotero — planned.** Find a work in your library, choose it and a locator, then save a citation that still renders offline. Metadata adapters are released; the connected writing workflow is still to be completed.
 
 **Shared tag compatibility — fixtures verified.** Cross-editor examples and canonical pipe output are checked. Remaining grammar and migration decisions are separate from the released parser.
 
-**Source attachments — integration planning.** Docs and CMS own the files, access controls and file revisions. Cite will link citations to those materials. The current material contract has been rehearsed with synthetic examples; host integration is not yet available.
+## Proposed release sequence
 
-**Claim checking — later.** Revision-bound assessments, repairs and final human responsibility remain planned host features. No automatic claim checking is active.
+A small focus-repair patch, then broader source types and Zotero as separate milestones. Feature versions and dates remain proposals. [Release plan](https://github.com/randal-cox/cite.inator/blob/codex/cite-0.6-zotero/docs/plans/next-releases.md).
 
 [Full roadmap and milestone records](https://github.com/randal-cox/cite.inator/blob/codex/cite-0.6-zotero/ROADMAP.md) · [Previous releases](https://github.com/randal-cox/cite.inator/releases)
+
+## In the host application
+
+Docs owns attachments and claim checking. Docs already supports PDFs, live JavaScript and images; Cite supplies citation metadata and links where integration needs them.

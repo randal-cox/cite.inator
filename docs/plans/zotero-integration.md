@@ -1,5 +1,8 @@
 # Zotero integration: implementation plan and critical review
 
+**Current sequencing:** the portable Zotero/CSL adapters and library maintenance APIs shipped in0.6; connected host acceptance remains outstanding. Randal now prioritizes the usable Zotero workflow as a next feature milestone, separate from source-type/form improvements. See the [next-release plan](next-releases.md) for current release proposals. Historical preview observations below are retained as dated evidence, not current checkout or adoption status. Coordination uses Steward Agent Mail, with Docs the selected first-host priority and Draft the editor owner.
+
+
 Status: revised after a fresh-agent critical discussion, 25 November 2026; Randal subsequently endorsed the modest loop and authorized feasibility work; the first adapter preview is implemented with the limits below. The API sketch below is planning context; see the [adapter guide](../zotero.md) for the implemented preview interface. No final release or connected-editor acceptance is claimed. Section 17 records what changed after criticism. This is the authoritative current plan; milestone status belongs in the milestone record.
 
 ## 1. Outcome, scope and exclusions
