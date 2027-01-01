@@ -1,4 +1,4 @@
-<a href="https://randal-cox.github.io/cite.inator/"><img src="docs/github/masthead.svg" width="100%" alt="cite.inator — Every claim. A way to the source. Visit the website."></a>
+<a href="https://randal-cox.github.io/cite.inator/"><img src="docs/github/masthead.svg" width="100%" alt="cite.inator — Every claim. Every source. Visit the website."></a>
 
 <p align="center">
   <a href="https://randal-cox.github.io/cite.inator/"><img src="docs/github/website.svg" width="330" height="88" alt="Visit the website"></a>
