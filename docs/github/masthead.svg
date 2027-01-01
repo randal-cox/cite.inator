@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400" role="img" aria-labelledby="title desc">
+<title id="title">cite.inator — Every claim. A way to the source.</title><desc id="desc">Cite’s cyan bracket logo beside a paper with a linked citation and its reference.</desc>
+<rect width="1200" height="400" rx="20" fill="#071f4a"/>
+<path d="M0 380h1200v20H0z" fill="#28cce6"/>
+<svg x="60" y="54" viewBox="0 0 64 64" width="108" height="108" aria-hidden="true" focusable="false"><rect x="2" y="2" width="60" height="60" rx="14" fill="#082a66" stroke="#28cce6" stroke-width="4"/><path d="M25 21h-7v22h7m14-22h7v22h-7m-11-7h8m-8-8h8" fill="none" stroke="#b8f9ff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="49" cy="15" r="4.5" fill="#ffbe53" stroke="#082a66" stroke-width="1.5"/></svg>
+<text x="194" y="135" fill="#fff" font-family="Georgia,serif" font-size="84" font-weight="700">cite.inator</text>
+<text x="64" y="238" fill="#fff" font-family="Georgia,serif" font-size="54">Every claim.</text>
+<text x="64" y="307" fill="#a9eef7" font-family="Georgia,serif" font-size="54">A way to the source.</text>
+<g transform="rotate(4 995 198)"><rect x="825" y="43" width="308" height="305" rx="12" fill="#16447a"/></g>
+<g transform="rotate(-3 975 192)"><rect x="805" y="38" width="308" height="305" rx="10" fill="#effaff"/>
+<path d="M836 80h125m-125 16h192" stroke="#9eb8cc" stroke-width="7" stroke-linecap="round"/>
+<text x="835" y="146" font-family="Georgia,serif" font-size="27" fill="#142e52">A claim</text>
+<rect x="946" y="117" width="54" height="39" rx="8" fill="#ffbe53"/><text x="957" y="145" font-family="Georgia,serif" font-size="27" fill="#071f4a">[1]</text>
+<path d="M837 180h218m-218 18h197m-197 18h210" stroke="#bdcfdb" stroke-width="6" stroke-linecap="round"/>
+<path d="M974 159v79q0 14-14 14h-113" fill="none" stroke="#00839c" stroke-width="3"/>
+<circle cx="846" cy="252" r="7" fill="#00839c"/>
+<text x="834" y="293" font-family="Georgia,serif" font-size="23" fill="#142e52">1. The source, in full.</text>
+</g></svg>

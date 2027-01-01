@@ -2,7 +2,7 @@
 
 ## Website entry follow-up
 
-- Put a linked citation screenshot, website call to action, Guide, Playground and document import at the top of the GitHub README. Library versions and release artifacts are unchanged.
+- Lead GitHub visitors with Cite’s graphical masthead, large website/Playground buttons, a brief overview and graphical Guide/Import/Download links. Detailed API material is linked from the website. Library versions and release artifacts are unchanged.
 
 ## 0.5.1 — Released 25 November 2026
 
