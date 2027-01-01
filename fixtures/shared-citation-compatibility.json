@@ -284,5 +284,22 @@
         "expectedSource": "A {cite work cue:\"unfinished} then {cite work | cue:\"Mori 2001\"}."
       }
     ]
-  }
+  },
+  "writerCases": [
+    {
+      "id": "new-cue-uses-pipe",
+      "operation": "annotate-new",
+      "source": "{cite work}",
+      "expectedSource": "{cite work | cue:\"Mori 2001\"}"
+    },
+    {
+      "id": "new-import-options-use-pipes",
+      "operation": "import-new",
+      "source": "Before (see also Mori, 2001, p. 4).",
+      "recordIds": [
+        "work"
+      ],
+      "expectedSource": "Before {cite work | prefix:\"see also\" | locator:\"p. 4\"}."
+    }
+  ]
 }

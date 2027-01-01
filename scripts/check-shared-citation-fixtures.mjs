@@ -5,15 +5,17 @@ import vm from 'node:vm';
 import * as sourceCompiler from '../src/compiler.mjs';
 import * as sourceMarkup from '../src/markup.mjs';
 import * as sourceTools from '../src/tools.mjs';
+import * as sourceImport from '../src/import-api.mjs';
 import * as copiedCompiler from '../dist/citation-compiler.mjs';
 import * as copiedTools from '../dist/citation-tools.mjs';
+import * as copiedImport from '../dist/citation-import.mjs';
 
 const fixture=JSON.parse(await readFile(new URL('../fixtures/shared-citation-compatibility.json',import.meta.url),'utf8'));
 assert.equal(fixture.schema,'cite-inator.shared-compatibility-fixtures.v1');
 assert.equal(new Set(fixture.cases.map(item=>item.id)).size,fixture.cases.length,'unique case IDs');
 const adapters=[
- {name:'source',compiler:sourceCompiler,markup:sourceMarkup,tools:sourceTools},
- {name:'copied bundles',compiler:copiedCompiler,markup:copiedCompiler,tools:copiedTools}
+ {name:'source',compiler:sourceCompiler,markup:sourceMarkup,tools:sourceTools,importer:sourceImport},
+ {name:'copied bundles',compiler:copiedCompiler,markup:copiedCompiler,tools:copiedTools,importer:copiedImport}
 ];
 const results=[];
 for(const adapter of adapters){
@@ -57,6 +59,21 @@ for(const adapter of adapters){
   results.push(adapter.name+'/'+item.id);
  }
 }
+// New writers use canonical pipes; existing owned-field edits above keep their separators.
+let writerRuns=0;
+for(const adapter of adapters)for(const item of fixture.writerCases??[]){
+ let result;
+ if(item.operation==='annotate-new'){
+  result=adapter.tools.annotateMarkers(item.source,structuredClone(fixture.cache),fixture.options).source;
+  assert.equal(adapter.tools.annotateMarkers(result,structuredClone(fixture.cache),fixture.options).changed,false,item.id+' second pass');
+ }else if(item.operation==='import-new'){
+  const api=adapter.importer,review=api.createImportReview(item.source,api.matchCitations(api.parseInTextCitations(item.source),structuredClone(fixture.cache.records)));
+  const plan=api.planImportEdits(item.source,review,{reviewId:review.reviewId,decisions:[{citationIndex:0,action:'accept',recordIds:item.recordIds}]});
+  assert.equal(plan.edits.length,1,item.id+' one reviewed span');
+  result=api.applyImportEdits(item.source,plan).source;
+ }else throw Error('Unknown writer fixture operation: '+item.operation);
+ assert.equal(result,item.expectedSource,adapter.name+' / '+item.id);writerRuns++;
+}
 // Optional exact owner-code check: no installed Draft dependency or application content.
 let draftBlock={status:'not run',reason:'Set CITE_DRAFT_BLOCK to the declared pinned block file.'};
 if(process.env.CITE_DRAFT_BLOCK){
@@ -73,4 +90,4 @@ if(process.env.CITE_DRAFT_BLOCK){
  }
  draftBlock={status:'PASS',commit:pin.commit,cases:pin.cases.length,scope:pin.scope};
 }
-console.log(JSON.stringify({status:'PASS',node:process.version,fixture:fixture.schema,cases:fixture.cases.length,adapterRuns:results.length,draftBlock,proposalDecisionsPending:fixture.pendingDecisions.map(item=>item.id)}));
+console.log(JSON.stringify({status:'PASS',node:process.version,fixture:fixture.schema,cases:fixture.cases.length,adapterRuns:results.length,writerCases:fixture.writerCases.length,writerRuns,draftBlock,proposalDecisionsPending:fixture.pendingDecisions.map(item=>item.id)}));

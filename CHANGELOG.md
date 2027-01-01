@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Verify canonical pipe output from existing new-marker annotation/import writers without changing legacy reads or owned-field edits.
+
 - Record accepted shared-tag decisions and add an optional hash-pinned Draft block rehearsal for repaired quote/nesting cases. The 24-case Cite baseline and current parser behavior remain unchanged.
 
 - Run unit test files serially so timing regressions are measured without competing test workloads; existing budgets and assertions are unchanged.
