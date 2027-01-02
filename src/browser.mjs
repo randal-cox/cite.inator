@@ -267,8 +267,8 @@ class CitationInspector extends HTMLElement {
   }
 
   #bindingFor(occurrence, { endnote, focusFallback } = {}, previous = {}) {
-    if (!occurrence || !["occurrenceId", "anchorId", "recordId", "endnoteId", "label"].every(key =>
-      typeof occurrence[key] === "string" && occurrence[key])) {
+    if (!occurrence || !["occurrenceId", "anchorId", "recordId", "label"].every(key =>
+      typeof occurrence[key] === "string" && occurrence[key]) || !(occurrence.endnoteId===null||typeof occurrence.endnoteId==='string'&&occurrence.endnoteId)) {
       throw new TypeError("Supply an occurrence from a structured citation plan.");
     }
     const { bibliographyParts } = occurrence;
@@ -924,7 +924,7 @@ class CitationInspector extends HTMLElement {
 
   #render(record, trigger) {
     const fragment = document.createDocumentFragment();
-    const title = record.title || record.original || this.#messages.text('ui.unresolved');
+    const title = record.title || record.original || (record.type==='personal_communication'&&record.authors.length?record.authors.map(person=>fullAuthorName(person)).join(', '):this.#messages.text('ui.unresolved'));
     const binding = this.#bindings.get(trigger);
     const bibliography = binding?.bibliographyParts.map(part => part.text).join("") || trigger.dataset.ciBibliography || bibliographyText(record);
     const badges = [record.integrity?.state, record.state === "unresolved" && this.#messages.text('ui.unresolvedBadge')].filter(Boolean);

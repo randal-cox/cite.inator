@@ -1,4 +1,4 @@
-/*! cite-inator sources v0.7.0-preview.1 | MIT | See THIRD_PARTY_LICENSES.txt */
+/*! cite-inator sources v0.7.0-preview.2 | MIT | See THIRD_PARTY_LICENSES.txt */
 
 // src/source-types.mjs
 var SOURCE_TYPE_IDS = Object.freeze(["article-journal", "book", "thesis", "article", "dataset", "software", "webpage", "report", "chapter", "legislation", "document", "artwork", "image", "personal_communication", "motion_picture", "song"]);
@@ -383,6 +383,10 @@ function timeLabel(value) {
   return hours ? `${hours}:${String(minutes).padStart(2, "0")}:${tail}` : `${String(Math.floor(total / 60)).padStart(2, "0")}:${tail}`;
 }
 function parseSourceTime(value) {
+  if (value && typeof value === "object") {
+    if (!Number.isFinite(value.startSeconds) || value.startSeconds < 0 || value.endSeconds !== void 0 && (!Number.isFinite(value.endSeconds) || value.endSeconds <= value.startSeconds)) throw new TypeError("Use a valid source time or range.");
+    value = String(value.startSeconds) + (value.endSeconds !== void 0 ? ".." + value.endSeconds : "");
+  }
   if (typeof value !== "string" || value.length > 80) throw new TypeError("Supply a media time or range.");
   const parts = value.trim().split(/\s*(?:–|—|\.\.|-)\s*/);
   if (parts.length < 1 || parts.length > 2 || parts.some((x) => !x)) throw new TypeError("Use one media time or a start\u2013end range.");
@@ -621,6 +625,8 @@ Object.assign(en, {
   "ui.inspect": "Inspect",
   "ui.endnotes": "Endnotes",
   "ui.readingList": "Reading list",
+  "ui.inspectSources": "Inspect sources",
+  "ui.noBibliography": "No bibliography entries.",
   "ui.noTags": "No references match the selected tags.",
   "ui.filterLegend": "Show references with any selected tag",
   "ui.listedIn": "Listed in",
@@ -674,6 +680,8 @@ Object.assign(es, {
   "ui.inspect": "Consultar",
   "ui.endnotes": "Notas finales",
   "ui.readingList": "Lista de lecturas",
+  "ui.inspectSources": "Consultar fuentes",
+  "ui.noBibliography": "No hay entradas bibliogr\xE1ficas.",
   "ui.noTags": "Ninguna referencia coincide con las etiquetas seleccionadas.",
   "ui.filterLegend": "Mostrar referencias con alguna etiqueta seleccionada",
   "ui.listedIn": "Incluido en",

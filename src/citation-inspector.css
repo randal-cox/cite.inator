@@ -143,7 +143,7 @@ citation-inspector { display: contents; }
   [data-citation-part~="panel"] :is(a, button, summary):focus-visible { outline-color: Highlight; }
 }
 @media print {
-  [data-citation-part~="panel"], [data-citation-part~="panel"]::backdrop, :is([data-citation-part~="note-actions"], citation-inspector .ci-note-actions) { display: none !important; }
+  [data-citation-part~="panel"], [data-citation-part~="panel"]::backdrop, [data-citation-part~="cluster-inspections"], :is([data-citation-part~="note-actions"], citation-inspector .ci-note-actions) { display: none !important; }
   :is([data-citation-part~="cite"], citation-inspector .ci-cite), :is([data-citation-part~="endnotes"], citation-inspector .ci-endnotes) a { color: inherit; }
 }
 
@@ -367,3 +367,7 @@ citation-inspector { display: contents; }
     --ci-default-unresolved-ink: #ffb5c0;
   }
 }
+
+[data-citation-part~="cluster-inspections"] { font-size:.875em; }
+[data-citation-part~="cluster-inspections"] [data-citation-part~="cite"] { display:inline-flex; max-width:100%; align-items:center; min-height:2rem; margin:.15rem .2rem; padding:.15rem .45rem; border:1px solid var(--citation-line, var(--ci-default-line, #bbc7d9)); border-radius:.3rem; overflow-wrap:anywhere; }
+@media (pointer:coarse) { [data-citation-part~="cluster-inspections"] [data-citation-part~="cite"] { min-height:2.75rem; } }

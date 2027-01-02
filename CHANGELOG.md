@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.0-preview.2 — Optional formatted citation displays
+
+- Select the initialized optional formatter in text, HTML, Markdown and structured citation paths. Preserve whole-cluster text/disambiguation and use visible source choices for group inspection.
+- Omit style-excluded bibliography rows and their listed/fragment targets; retain inspection and allow a structured `endnoteId:null`. Keep numeric media ranges in occurrence metadata and compiled triggers.
+- Add a source-dialog/formatter demonstration with titleless communication, webpage and timed media. Keep style selection site-wide, source snapshots portable and the processor separate from default reader loading.
+- Carry forward the already-approved500ms importer smoke guard missing from the released0.6.3 base; no performance improvement or other gate change is claimed.
+- Integrated coverage is in-text/basic-emphasis, not every CSL layout/form or complete publication typography. Final milestone checks and adopter/release acceptance remain separate.
+
 ## 0.7.0-preview.1 — Optional standard formatter adapter
 
 - Add an optional exact citeprocx0.6.0 peer and separate browser formatter/WASM with its software notices. Style/locale XML is site-supplied; no standard ShareAlike data is bundled.

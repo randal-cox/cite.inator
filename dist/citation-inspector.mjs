@@ -1,4 +1,4 @@
-/*! cite-inator v0.7.0-preview.1 | MIT | See LICENSE */
+/*! cite-inator v0.7.0-preview.2 | MIT | See LICENSE */
 
 // src/i18n.mjs
 var en = {
@@ -114,6 +114,8 @@ Object.assign(en, {
   "ui.inspect": "Inspect",
   "ui.endnotes": "Endnotes",
   "ui.readingList": "Reading list",
+  "ui.inspectSources": "Inspect sources",
+  "ui.noBibliography": "No bibliography entries.",
   "ui.noTags": "No references match the selected tags.",
   "ui.filterLegend": "Show references with any selected tag",
   "ui.listedIn": "Listed in",
@@ -167,6 +169,8 @@ Object.assign(es, {
   "ui.inspect": "Consultar",
   "ui.endnotes": "Notas finales",
   "ui.readingList": "Lista de lecturas",
+  "ui.inspectSources": "Consultar fuentes",
+  "ui.noBibliography": "No hay entradas bibliogr\xE1ficas.",
   "ui.noTags": "Ninguna referencia coincide con las etiquetas seleccionadas.",
   "ui.filterLegend": "Mostrar referencias con alguna etiqueta seleccionada",
   "ui.listedIn": "Incluido en",
@@ -579,6 +583,10 @@ function timeLabel(value) {
   return hours ? `${hours}:${String(minutes).padStart(2, "0")}:${tail}` : `${String(Math.floor(total / 60)).padStart(2, "0")}:${tail}`;
 }
 function parseSourceTime(value) {
+  if (value && typeof value === "object") {
+    if (!Number.isFinite(value.startSeconds) || value.startSeconds < 0 || value.endSeconds !== void 0 && (!Number.isFinite(value.endSeconds) || value.endSeconds <= value.startSeconds)) throw new TypeError("Use a valid source time or range.");
+    value = String(value.startSeconds) + (value.endSeconds !== void 0 ? ".." + value.endSeconds : "");
+  }
   if (typeof value !== "string" || value.length > 80) throw new TypeError("Supply a media time or range.");
   const parts = value.trim().split(/\s*(?:–|—|\.\.|-)\s*/);
   if (parts.length < 1 || parts.length > 2 || parts.some((x) => !x)) throw new TypeError("Use one media time or a start\u2013end range.");
@@ -1091,7 +1099,7 @@ var compare = (a, b) => {
   const right = b.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
   return left < right ? -1 : left > right ? 1 : 0;
 };
-var titleFor = (record) => record.title || record.original || "Unresolved citation";
+var titleFor = (record) => record.title || record.original || (record.type === "personal_communication" && record.authors.length ? record.authors.map((person2) => fullAuthorName(person2)).join(", ") : "Unresolved citation");
 var yearFor = (record) => record.displayDate || record.issued?.[0] || "n.d.";
 var suffixFor = (year, suffix, style) => style === "apa" && year === "n.d." && suffix ? `-${suffix}` : suffix;
 var originalYear = (record) => record.originalIssued?.[0];
@@ -1122,6 +1130,10 @@ function defaultBibliographyParts(record, suffix = "") {
   const authors = names.length > 1 ? `${names.slice(0, -1).join(", ")}, & ${names.at(-1)}` : names[0];
   const parts = [], add = (text) => parts.push({ text });
   if (authors) add(`${authors} (${year}${suffix}). `);
+  if (record.type === "personal_communication" && !record.title) {
+    add((record.medium || "Personal communication") + ".");
+    return parts;
+  }
   parts.push(...titleRuns({ ...record, title: titleFor(record) }, "title", ["book", "report", "thesis"].includes(record.type) ? "italic" : void 0));
   add(".");
   if (!authors) add(` (${year}${suffix}).`);
@@ -2283,7 +2295,7 @@ var CitationInspector = class extends HTMLElement {
     };
   }
   #bindingFor(occurrence, { endnote, focusFallback } = {}, previous = {}) {
-    if (!occurrence || !["occurrenceId", "anchorId", "recordId", "endnoteId", "label"].every((key) => typeof occurrence[key] === "string" && occurrence[key])) {
+    if (!occurrence || !["occurrenceId", "anchorId", "recordId", "label"].every((key) => typeof occurrence[key] === "string" && occurrence[key]) || !(occurrence.endnoteId === null || typeof occurrence.endnoteId === "string" && occurrence.endnoteId)) {
       throw new TypeError("Supply an occurrence from a structured citation plan.");
     }
     const { bibliographyParts: bibliographyParts2 } = occurrence;
@@ -2889,7 +2901,7 @@ var CitationInspector = class extends HTMLElement {
   }
   #render(record, trigger) {
     const fragment = document.createDocumentFragment();
-    const title = record.title || record.original || this.#messages.text("ui.unresolved");
+    const title = record.title || record.original || (record.type === "personal_communication" && record.authors.length ? record.authors.map((person2) => fullAuthorName(person2)).join(", ") : this.#messages.text("ui.unresolved"));
     const binding = this.#bindings.get(trigger);
     const bibliography = binding?.bibliographyParts.map((part) => part.text).join("") || trigger.dataset.ciBibliography || bibliographyText(record);
     const badges = [record.integrity?.state, record.state === "unresolved" && this.#messages.text("ui.unresolvedBadge")].filter(Boolean);

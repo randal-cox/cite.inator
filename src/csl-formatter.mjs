@@ -13,18 +13,13 @@ function runsOf(encoded){
  return parseRuns(encoded).map(run=>({text:run.text,looks:run.looks.filter(look=>looks.has(look)),...(httpsURL(run.link)&&{href:httpsURL(run.link)})}));
 }
 function output(encoded){const runs=runsOf(encoded);return {text:runs.map(run=>run.text).join(''),runs};}
-function timeOf(value){
- if(typeof value==='string')return parseSourceTime(value);
- if(!value||typeof value!=='object'||!Number.isFinite(value.startSeconds)||value.startSeconds<0||value.endSeconds!==undefined&&(!Number.isFinite(value.endSeconds)||value.endSeconds<=value.startSeconds))throw new TypeError('Use a valid source time or range.');
- return parseSourceTime(String(value.startSeconds)+(value.endSeconds!==undefined?'..'+value.endSeconds:''));
-}
 function citeOf(item,index){
  if(!item||typeof item!=='object'||Array.isArray(item))throw new TypeError('Supply citation items with recordId.');
  const record=index.get(item.recordId);if(!record)throw new TypeError(`Unknown citation record ${String(item.recordId)}.`);
  const allowed=new Set(['recordId','form','locator','locatorKind','time','prefix','suffix']);
  if(Object.keys(item).some(key=>!allowed.has(key)))throw new TypeError('Use supported CSL citation fields.');
  const form=item.form===undefined?'parenthetical':item.form;if(!forms.has(form))throw new TypeError('This formatter supports parenthetical, suppress-author and author-only citations.');
- let time;if(item.time!==undefined){if(!['motion_picture','song'].includes(record.type))throw new TypeError('Use time only with a video or audio source.');if(item.locator!==undefined)throw new TypeError('Use time or locator, not both.');time=timeOf(item.time);}
+ let time;if(item.time!==undefined){if(!['motion_picture','song'].includes(record.type))throw new TypeError('Use time only with a video or audio source.');if(item.locator!==undefined)throw new TypeError('Use time or locator, not both.');time=parseSourceTime(item.time);}
  const cite={id:record.id,authors:forms.get(form)};
  for(const key of ['locator','prefix','suffix'])if(item[key]!==undefined)cite[key]=text(item[key],key,{empty:key!=='locator'});
  if(item.locatorKind!==undefined){if(item.locator===undefined)throw new TypeError('Supply a locator with its kind.');cite.label=text(item.locatorKind,'locator kind');}
@@ -41,7 +36,7 @@ export async function createCSLFormatter({styleXML,localeXML=[],lang,wasm,limits
  const required=style.locales(lang);const supplied=new Set(locales.map(locale=>locale.lang));
  for(const locale of required)if(!supplied.has(locale))throw new TypeError(`Supply the required CSL locale ${locale}.`);
  return Object.freeze({
-  processor:'citeprocx@0.6.0',style:{id:style.id,title:style.title},
+  processor:'citeprocx@0.6.0',style:Object.freeze({id:style.id,title:style.title,usesNotes:style.usesNotes,hasBibliography:style.hasBibliography}),
   format({records,citations=[],uncited=[]}={}){
    if(!Array.isArray(records)||!Array.isArray(citations)||!Array.isArray(uncited))throw new TypeError('Supply records, citations and uncited arrays.');
    if(records.length>10000||citations.length>10000||uncited.length>10000)throw new TypeError('Format at most10000 records, citations or uncited IDs per document.');
@@ -67,7 +62,8 @@ export async function createCSLFormatter({styleXML,localeXML=[],lang,wasm,limits
     for(const entry of document.bibliography()){const rendered=output(entry.text);if(rendered.text.trim())bibliography.push({recordId:entry.id,...rendered});}
     const present=new Set(bibliography.map(entry=>entry.recordId));
     const omittedRecordIds=[...new Set([...clusters.flatMap(cluster=>cluster.items.map(item=>item.recordId)),...uncited])].filter(id=>!present.has(id));
-    return {schema:'citation-inator.csl-document.v1',citations:document.citations().map((value,i)=>({items:clusters[i].items,...output(value)})),bibliography,omittedRecordIds,diagnostics};
+    const sourcePreviews=[...new Set([...clusters.flatMap(cluster=>cluster.items.map(item=>item.recordId)),...uncited])].map(recordId=>({recordId,...output(document.render({cites:[{id:recordId}]}))}));
+    return {sourcePreviews,schema:'citation-inator.csl-document.v1',citations:document.citations().map((value,i)=>({items:clusters[i].items,...output(value)})),bibliography,omittedRecordIds,diagnostics};
    }finally{document.dispose();}
   }
  });

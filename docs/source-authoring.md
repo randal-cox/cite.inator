@@ -1,6 +1,6 @@
 # Manual source authoring — 0.7 preview
 
-The preview provides personal communication, webpage, video and audio records through one portable source model. General Zotero connection, embedding, storage and claim checking are not part of this module. Source/type-aware formatting is a separate integration slice; the existing named formatters do not yet gain certified coverage for these types from this authoring API alone.
+The preview provides personal communication, webpage, video and audio records through one portable source model. General Zotero connection, embedding, storage and claim checking are not part of this module. The optional site-selected CSL formatter now integrates with compilation/inspection for its documented in-text subset. Without the optional formatter, new communication/video/audio kinds use legacy fallback output and emit `citation-source-formatting-review-required`; this is not certified source/style coverage. Titleless communication fallback does not invent a title.
 
 ## Inline source details
 
@@ -54,4 +54,4 @@ The initial dialog supports the four new-source families, preserves all visible 
 
 `SOURCE_NAME_FIELDS` lists the tag fields containing creator names (`person`, `organization`, `director`, `director-literal`) for host anonymity checks. This is not a complete anonymity detector: titles, descriptions and URLs may also identify people. The dialog restores focus through nested open shadow roots and may be mounted inside or beside one.
 
-The separate [optional CSL formatter](csl-formatter.md) can supply a host-rendered preview from whole-document data. It is not yet selected by the existing compiler/inspector.
+The separate [optional CSL formatter](csl-formatter.md) can supply a host-rendered preview from whole-document data. Pass the initialized formatter to compilation explicitly; the default reader does not load it.

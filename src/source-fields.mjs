@@ -121,6 +121,7 @@ function timeLabel(value){
  return hours?`${hours}:${String(minutes).padStart(2,'0')}:${tail}`:`${String(Math.floor(total/60)).padStart(2,'0')}:${tail}`;
 }
 export function parseSourceTime(value){
+ if(value&&typeof value==='object'){if(!Number.isFinite(value.startSeconds)||value.startSeconds<0||value.endSeconds!==undefined&&(!Number.isFinite(value.endSeconds)||value.endSeconds<=value.startSeconds))throw new TypeError('Use a valid source time or range.');value=String(value.startSeconds)+(value.endSeconds!==undefined?'..'+value.endSeconds:'');}
  if(typeof value!=='string'||value.length>80)throw new TypeError('Supply a media time or range.');
  const parts=value.trim().split(/\s*(?:–|—|\.\.|-)\s*/);
  if(parts.length<1||parts.length>2||parts.some(x=>!x))throw new TypeError('Use one media time or a start–end range.');

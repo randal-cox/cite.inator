@@ -1,3 +1,4 @@
+import {prepareFormattedDocument} from './formatter-bridge.mjs';
 import {INLINE_SOURCE_FIELDS as SOURCE_FIELDS,REPEATED_SOURCE_FIELDS,sourceFieldValue,applySourceDeclarations,parseSourceTime} from './source-fields.mjs';
 import {titleRuns} from './title-parts.mjs';
 export {citationOptionPolicy,CITATION_OPTION_POLICIES} from './option-policy.mjs';
@@ -267,7 +268,7 @@ const compare = (a, b) => {
   const right = b.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
   return left < right ? -1 : left > right ? 1 : 0;
 };
-const titleFor = record => record.title || record.original || "Unresolved citation";
+const titleFor = record => record.title || record.original || (record.type==='personal_communication'&&record.authors.length?record.authors.map(person=>fullAuthorName(person)).join(', '):'Unresolved citation');
 const shortTitle = record => titleFor(record).split(/[:;]/, 1)[0];
 const yearFor = record => record.displayDate || record.issued?.[0] || "n.d.";
 const suffixFor = (year, suffix, style) => style === "apa" && year === "n.d." && suffix ? `-${suffix}` : suffix;
@@ -308,6 +309,7 @@ function defaultBibliographyParts(record,suffix=''){
  const names=citationAuthors(record).map(author=>{if(author.literal)return author.literal;const initials=author.given?.match(/\p{L}[\p{L}\p{M}]*/gu)?.map(p=>`${[...p][0]}.`).join(' ');return [author.family,initials,author.suffix].filter(Boolean).join(', ');});
  const authors=names.length>1?`${names.slice(0,-1).join(', ')}, & ${names.at(-1)}`:names[0];
  const parts=[],add=text=>parts.push({text});if(authors)add(`${authors} (${year}${suffix}). `);
+ if(record.type==='personal_communication'&&!record.title){add((record.medium||'Personal communication')+'.');return parts;}
  parts.push(...titleRuns({...record,title:titleFor(record)},'title',['book','report','thesis'].includes(record.type)?'italic':undefined));add('.');
  if(!authors)add(` (${year}${suffix}).`);
  const hasJournal=Boolean(record.containerTitle||record.volume||record.pages||record.articleNumber);
@@ -721,11 +723,13 @@ export function planCitationOccurrences(occurrences, cache, { namespace, citatio
     }
     if (!forms.has(form)) throw new TypeError("Unknown citation form.");
     const item = { occurrenceId, identifier: { scheme: "local", value: recordId }, form };
-    for (const name of ["label", "locator", "prefix", "context"]) {
+    for (const name of ["label", "locator", "locatorKind", "prefix", "suffix", "context"]) {
       if (fields[name] === undefined) continue;
       if (typeof fields[name] !== "string") throw new TypeError(`Citation occurrence ${name} must be text.`);
       item[name] = fields[name].trim();
     }
+    if(item.locatorKind&&!item.locator&&fields.time===undefined)throw new TypeError('Supply a locator with its kind.');
+    if(fields.time!==undefined){if(item.locator)throw new TypeError('Use time or locator, not both.');item.time=parseSourceTime(fields.time);item.locator=item.time.label;item.locatorKind='timestamp';}
     keys.add(occurrenceId);
     return [{ type: "citation", items: [item] }];
   });
@@ -737,7 +741,7 @@ function compileBlocks(blocks, cache, {
   endnotesHeading, locale, strings, markup = false, closingMarkup = "",
   references = "endnotes", isolatedHref, reprintYear = "both", suffixScope = "fragment",
   inspectAppearance = "text", inspectPlacement = "after", inspectIcon, inspectIconMode = "image",
-  siteOccurrences, occurrences, siteOrigin, tagCatalogue, listItemTags, listFilters = false, inlineTags = false, referenceItemPrefix
+  siteOccurrences, occurrences, siteOrigin, tagCatalogue, listItemTags, listFilters = false, inlineTags = false, referenceItemPrefix, formatter
 } = {}, structured = false) {
   const messages = createCitationMessages({locale,strings});
   endnotesHeading ??= messages.text("ui.endnotes");
@@ -821,7 +825,8 @@ function compileBlocks(blocks, cache, {
         }
         if(item.time&&record.state!=='unresolved'&&!['motion_picture','song'].includes(record.type))throw new TypeError('Use time: only with a video or audio source.');
         if (record.state === "unresolved" || provisionalCue(record,item) || record.state!=='resolved' && (item.unresolvedText || record.unresolvedText)) diagnostics.push({ state: "unresolved", code: provisionalCue(record,item) || item.unresolvedText || record.unresolvedText ? 'citation-unresolved-placeholder' : 'citation-unresolved', identifier: key, ...(provisionalCue(record,item) || item.unresolvedText || record.unresolvedText ? {recordId:record.id,original:provisionalCue(record,item) || item.unresolvedText || record.unresolvedText} : {}) });
-        if((record.editors?.length||record.translators?.length)&&!['apa','chicago-author-date'].includes(citationStyle)&&!used.has(record.id))diagnostics.push({state:'review',code:'citation-creator-role-style-review-required',recordId:record.id,citationStyle});
+        if(formatter===undefined&&(record.editors?.length||record.translators?.length)&&!['apa','chicago-author-date'].includes(citationStyle)&&!used.has(record.id))diagnostics.push({state:'review',code:'citation-creator-role-style-review-required',recordId:record.id,citationStyle});
+        if(formatter===undefined&&['personal_communication','motion_picture','song'].includes(record.type)&&!used.has(record.id))diagnostics.push({state:'review',code:'citation-source-formatting-review-required',recordId:record.id,type:record.type,citationStyle});
         if (!used.has(record.id)) used.set(record.id, { record, occurrences: [], suffix: "" });
         const entry = used.get(record.id);
         item.entry = entry;
@@ -843,12 +848,15 @@ function compileBlocks(blocks, cache, {
   }
 
   const entries = [...used.values()];
+  const formatted=formatter===undefined?null:prepareFormattedDocument(formatter,blocks,entries,{citationStyle,suffixScope,reprintYear});
+  if(formatted)diagnostics.push(...formatted.diagnostics.map(value=>({state:'review',...value})));
   const referenceOrder = ({ record: a }, { record: b }) =>
     (a.state === "unresolved") - (b.state === "unresolved") ||
     compare(sortName(a), sortName(b)) ||
     bibliographyYear(a, citationStyle) - bibliographyYear(b, citationStyle) ||
     compare(titleFor(a), titleFor(b)) || compare(a.id, b.id);
-  if (citationStyle !== "vancouver") entries.sort(referenceOrder);
+  if(formatted)entries.sort((a,b)=>(formatted.order.get(a.record.id)??Infinity)-(formatted.order.get(b.record.id)??Infinity));
+  else if (citationStyle !== "vancouver") entries.sort(referenceOrder);
   const cacheWideSuffixes = suffixScope === "cache" && !["mla", "vancouver"].includes(citationStyle);
   const numbering = cacheWideSuffixes
     ? [...index.byId.values()].map(record => used.get(record.id) || { record, suffix: "" }).sort(referenceOrder)
@@ -933,7 +941,7 @@ function compileBlocks(blocks, cache, {
 
   const scopeName = scope => scope === 0 ? namespace : `${namespace}-scope-${scope + 1}`;
   const noteID = (record, scope) => `${structured ? structuredPrefix : scopeName(scope)}-note-${record.id}`;
-  const bibliography = ({ record, suffix }) => bibliographyParts(record, suffix, citationStyle);
+  const bibliography = ({ record, suffix }) => formatted?(formatted.bibliography.get(record.id)||formatted.previews.get(record.id)):bibliographyParts(record, suffix, citationStyle);
   let nextTagIcon = 0;
   const tagsHTML = tags => tags.length ? `<span ${part("tags")}>${tags.map(tag => {
     const mask = `${namespace}_tag-mask-${++nextTagIcon}`;
@@ -951,29 +959,32 @@ function compileBlocks(blocks, cache, {
     }).join('')}</div>`;
   };
   const citationDescriptions = blocks.flatMap(block => block.filter(token => token.type === "citation").map(token => ({
+    ...(formatted&&{text:token.formatted.text}),
     items: token.items.map(item => ({
       recordId: item.entry.record.id, identifier: canonicalIdentifierKey(item.identifier),
       ...(item.time&&{time:{startSeconds:item.time.startSeconds,...(item.time.endSeconds!==undefined&&{endSeconds:item.time.endSeconds})}}),
       state: item.entry.record.state!=='resolved' && (provisionalCue(item.entry.record,item) || item.unresolvedText || item.entry.record.unresolvedText)?'unresolved':item.entry.record.state,
-      text: provisionalCue(item.entry.record,item) ? inlineText(item.entry,item,citationStyle,reprintYear,messages) : item.entry.record.state!=='resolved' && (item.unresolvedText || item.entry.record.unresolvedText) ? item.unresolvedText || item.entry.record.unresolvedText : inlineText(item.entry, { form: "parenthetical" }, citationStyle, reprintYear, messages).replace(/\s+/g, ' ').trim(),
+      text: formatted ? formatted.previews.get(item.entry.record.id).map(part=>part.text).join('') : provisionalCue(item.entry.record,item) ? inlineText(item.entry,item,citationStyle,reprintYear,messages) : item.entry.record.state!=='resolved' && (item.unresolvedText || item.entry.record.unresolvedText) ? item.unresolvedText || item.entry.record.unresolvedText : inlineText(item.entry, { form: "parenthetical" }, citationStyle, reprintYear, messages).replace(/\s+/g, ' ').trim(),
       anchorId: item.occurrence, context: item.entry.occurrences.find(value => value.id === item.occurrence)?.context || ""
     }))
   })));
   if (structured) {
-    const occurrences = blocks.map(([{ items: [item] }]) => {
-      const label = inlineText(item.entry, item, citationStyle, reprintYear, messages);
+    const occurrences = blocks.map(([token]) => {
+      const [item]=token.items;
+      const label = formatted ? token.formatted.text : inlineText(item.entry, item, citationStyle, reprintYear, messages);
       const parenthetical = !item.label && (citationStyle === "vancouver" || parentheticalForms.has(item.form));
       return {
         occurrenceId: item.occurrenceId,
         anchorId: item.occurrence,
         recordId: item.entry.record.id,
+        ...(item.time&&{time:{startSeconds:item.time.startSeconds,...(item.time.endSeconds!==undefined&&{endSeconds:item.time.endSeconds})}}),
         tags: features.tags(item.entry.record), siteOccurrences: features.occurrences(item.entry.record.id),
-        endnoteId: noteID(item.entry.record, 0),
-        label: parenthetical ? `(${label})` : label,
+        endnoteId: formatted&&!formatted.hasNote(item.entry.record.id)?null:noteID(item.entry.record, 0),
+        label: !formatted&&parenthetical ? `(${label})` : label,
         bibliographyParts: bibliography(item.entry)
       };
     });
-    const endnotes = entries.map(entry => ({
+    const endnotes = entries.filter(entry=>!formatted||formatted.hasNote(entry.record.id)).map(entry => ({
       id: noteID(entry.record, 0),
       recordId: entry.record.id,
       state: entry.record.state,
@@ -985,7 +996,7 @@ function compileBlocks(blocks, cache, {
     }));
     return { schema: "citation-inator.occurrence-plan.v1", occurrences, endnotes, diagnostics };
   }
-  const trigger = (item, label, inspectLabel) => {
+  const trigger = (item, label, inspectLabel, labelParts) => {
     const { record } = item.entry;
     const parts = bibliography(item.entry);
     const text = parts.map(part => part.text).join("");
@@ -998,10 +1009,11 @@ function compileBlocks(blocks, cache, {
       (siteOrigin ? ` data-ci-site-origin="${escapeHTML(siteOrigin)}"` : "");
     const fallback = isolatedHref && safeFallback(isolatedHref.replaceAll("{id}", encodeURIComponent(record.id))) ||
       record.identifiers.map(identifierURL).find(Boolean) || record.locations[0]?.url;
-    const href = item.occurrence ? "#" + noteID(record, item.scope) : fallback;
+    const href = item.occurrence&&(!formatted||formatted.hasNote(record.id)) ? "#" + noteID(record, item.scope) : fallback;
     const placeholder=record.state!=='resolved' && Boolean(provisionalCue(record,item) || item.unresolvedText || record.unresolvedText);
+    const timeAttribute=item.time?` data-ci-time="${escapeHTML(JSON.stringify({startSeconds:item.time.startSeconds,...(item.time.endSeconds!==undefined&&{endSeconds:item.time.endSeconds})}))}"`:'';
     const unresolvedAttributes=placeholder?` data-ci-state="unresolved-placeholder" aria-description="${escapeHTML(messages.text('ui.unresolvedBadge'))}"`:'';
-    return `<a ${part("cite")}${unresolvedAttributes}${item.occurrence ? ` id="${item.occurrence}"` : ""}${href ? ` href="${escapeHTML(href)}"` : ""} data-ci-record="${record.id}"${inspectLabel ? ` data-ci-inspect-label="${escapeHTML(inspectLabel)}" aria-label="${escapeHTML(inspectLabel)}"` : ""} data-ci-bibliography="${escapeHTML(text)}"${formatting}${metadata} dir="auto">${escapeHTML(label)}</a>${inlineTags && !inspectLabel ? tagsHTML(visibleTags) : ""}`;
+    return `<a ${part("cite")}${unresolvedAttributes}${timeAttribute}${item.occurrence ? ` id="${item.occurrence}"` : ""}${href ? ` href="${escapeHTML(href)}"` : ""} data-ci-record="${record.id}"${inspectLabel ? ` data-ci-inspect-label="${escapeHTML(inspectLabel)}" aria-label="${escapeHTML(inspectLabel)}"` : ""} data-ci-bibliography="${escapeHTML(text)}"${formatting}${metadata} dir="auto">${labelParts?labelParts.map(({href,...part})=>renderBibliographyPart(part)).join(''):escapeHTML(label)}</a>${inlineTags && !inspectLabel ? tagsHTML(visibleTags) : ""}`;
   };
 
   function titleOffset(parts, record, suffix) {
@@ -1028,6 +1040,7 @@ function compileBlocks(blocks, cache, {
   let nextInspectMask = 0;
 
   function referencesHTML(items, scope, list = false, marker = {}) {
+    if(formatted){items=items.filter(item=>formatted.hasNote(item.entry.record.id));if(!items.length)return list?`<section ${part("reading-list")} aria-label="${escapeHTML(messages.text("ui.readingList"))}"><p>${escapeHTML(messages.text("ui.noBibliography"))}</p></section>`:"";}
     const local = localEntries.get(scope);
     if (!items.length) return list ? `<section ${part("reading-list")} aria-label="${escapeHTML(messages.text('ui.readingList'))}"><p>${escapeHTML(messages.text('ui.noTags'))}</p></section>` : "";
     const heading = `${scopeName(scope)}-endnotes`;
@@ -1124,6 +1137,17 @@ function compileBlocks(blocks, cache, {
         annotations.add(token.name);
         return `<a ${part("cite annotation")} href="#${namespace}-${token.name}" data-ci-panel="${token.name}">${escapeHTML(messages.text("ui."+token.name))}</a>`;
       }
+      if(formatted){
+        if(token.items.length===1)return trigger(token.items[0],token.formatted.text,undefined,token.formatted.parts);
+        const controls=token.items.map(item=>{
+          const label=messages.text('ui.inspectReference',{title:item.entry.record.title||formatted.previews.get(item.entry.record.id).map(part=>part.text).join('')});
+          const preview=formatted.previews.get(item.entry.record.id);
+          const control=trigger(item,preview.map(part=>part.text).join(''),label,preview);
+          const tags=inlineTags?tagsHTML(features.tags(inlineTags==='marker'?{...item.entry.record,tags:item.markerTags||[]}:item.entry.record)):'';
+          return control+tags;
+        }).join(' ');
+        return `<span ${part("cluster")}>${token.formatted.parts.map(value=>renderBibliographyPart(value)).join('')}</span> <span ${part('cluster-inspections')} role="group" aria-label="${escapeHTML(messages.text('ui.inspectSources'))}"><span>${escapeHTML(messages.text('ui.inspectSources'))}:</span> ${controls}</span>`;
+      }
       let previous;
       const citations = token.items.map(item => {
         const collapsible = current => current.entry.record.state !== "unresolved" && !current.label && !current.prefix && !current.locator;
@@ -1153,7 +1177,7 @@ function compileBlocks(blocks, cache, {
     citationDescriptions,
     occurrences: [...citationDescriptions.flatMap(marker => marker.items.filter(item => item.anchorId)),
       ...blocks.flatMap(block => block.filter(token => token.type === 'nocite').flatMap(token => token.items
-        .filter(item => references !== 'isolated' && localEntries.get(item.scope)?.has(item.entry.record.id))
+        .filter(item => references !== 'isolated' && (!formatted||formatted.hasNote(item.entry.record.id)) && localEntries.get(item.scope)?.has(item.entry.record.id))
         .map(item => ({ recordId: item.entry.record.id, anchorId: noteID(item.entry.record, item.scope), kind: 'listed', context: endnotesHeading }))))],
     diagnostics
   };

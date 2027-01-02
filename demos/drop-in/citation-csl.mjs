@@ -1,4 +1,4 @@
-/*! cite-inator CSL v0.7.0-preview.1 | MIT | Engine MIT OR Apache-2.0 | See CSL_PROCESSOR_LICENSES.txt */
+/*! cite-inator CSL v0.7.0-preview.2 | MIT | Engine MIT OR Apache-2.0 | See CSL_PROCESSOR_LICENSES.txt */
 
 // node_modules/citeprocx/dist/library.js
 var CiteprocError = class extends Error {
@@ -1166,6 +1166,10 @@ function timeLabel(value) {
   return hours ? `${hours}:${String(minutes).padStart(2, "0")}:${tail}` : `${String(Math.floor(total / 60)).padStart(2, "0")}:${tail}`;
 }
 function parseSourceTime(value) {
+  if (value && typeof value === "object") {
+    if (!Number.isFinite(value.startSeconds) || value.startSeconds < 0 || value.endSeconds !== void 0 && (!Number.isFinite(value.endSeconds) || value.endSeconds <= value.startSeconds)) throw new TypeError("Use a valid source time or range.");
+    value = String(value.startSeconds) + (value.endSeconds !== void 0 ? ".." + value.endSeconds : "");
+  }
   if (typeof value !== "string" || value.length > 80) throw new TypeError("Supply a media time or range.");
   const parts = value.trim().split(/\s*(?:–|—|\.\.|-)\s*/);
   if (parts.length < 1 || parts.length > 2 || parts.some((x) => !x)) throw new TypeError("Use one media time or a start\u2013end range.");
@@ -1189,11 +1193,6 @@ function output(encoded) {
   const runs = runsOf(encoded);
   return { text: runs.map((run) => run.text).join(""), runs };
 }
-function timeOf(value) {
-  if (typeof value === "string") return parseSourceTime(value);
-  if (!value || typeof value !== "object" || !Number.isFinite(value.startSeconds) || value.startSeconds < 0 || value.endSeconds !== void 0 && (!Number.isFinite(value.endSeconds) || value.endSeconds <= value.startSeconds)) throw new TypeError("Use a valid source time or range.");
-  return parseSourceTime(String(value.startSeconds) + (value.endSeconds !== void 0 ? ".." + value.endSeconds : ""));
-}
 function citeOf(item, index) {
   if (!item || typeof item !== "object" || Array.isArray(item)) throw new TypeError("Supply citation items with recordId.");
   const record = index.get(item.recordId);
@@ -1206,7 +1205,7 @@ function citeOf(item, index) {
   if (item.time !== void 0) {
     if (!["motion_picture", "song"].includes(record.type)) throw new TypeError("Use time only with a video or audio source.");
     if (item.locator !== void 0) throw new TypeError("Use time or locator, not both.");
-    time = timeOf(item.time);
+    time = parseSourceTime(item.time);
   }
   const cite = { id: record.id, authors: forms.get(form) };
   for (const key of ["locator", "prefix", "suffix"]) if (item[key] !== void 0) cite[key] = text(item[key], key, { empty: key !== "locator" });
@@ -1232,7 +1231,7 @@ async function createCSLFormatter({ styleXML, localeXML = [], lang, wasm, limits
   for (const locale of required) if (!supplied.has(locale)) throw new TypeError(`Supply the required CSL locale ${locale}.`);
   return Object.freeze({
     processor: "citeprocx@0.6.0",
-    style: { id: style.id, title: style.title },
+    style: Object.freeze({ id: style.id, title: style.title, usesNotes: style.usesNotes, hasBibliography: style.hasBibliography }),
     format({ records, citations = [], uncited = [] } = {}) {
       if (!Array.isArray(records) || !Array.isArray(citations) || !Array.isArray(uncited)) throw new TypeError("Supply records, citations and uncited arrays.");
       if (records.length > 1e4 || citations.length > 1e4 || uncited.length > 1e4) throw new TypeError("Format at most10000 records, citations or uncited IDs per document.");
@@ -1266,7 +1265,8 @@ async function createCSLFormatter({ styleXML, localeXML = [], lang, wasm, limits
         }
         const present = new Set(bibliography.map((entry) => entry.recordId));
         const omittedRecordIds = [.../* @__PURE__ */ new Set([...clusters.flatMap((cluster) => cluster.items.map((item) => item.recordId)), ...uncited])].filter((id) => !present.has(id));
-        return { schema: "citation-inator.csl-document.v1", citations: document.citations().map((value, i) => ({ items: clusters[i].items, ...output(value) })), bibliography, omittedRecordIds, diagnostics };
+        const sourcePreviews = [.../* @__PURE__ */ new Set([...clusters.flatMap((cluster) => cluster.items.map((item) => item.recordId)), ...uncited])].map((recordId) => ({ recordId, ...output(document.render({ cites: [{ id: recordId }] })) }));
+        return { sourcePreviews, schema: "citation-inator.csl-document.v1", citations: document.citations().map((value, i) => ({ items: clusters[i].items, ...output(value) })), bibliography, omittedRecordIds, diagnostics };
       } finally {
         document.dispose();
       }

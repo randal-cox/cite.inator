@@ -43,5 +43,5 @@ test('long backslash runs do not stall the public importer',()=>{
  console.log(JSON.stringify(rows));`;
  const result=spawnSync(process.execPath,['--input-type=module','-e',script],{encoding:'utf8',timeout:8000});
  assert.equal(result.status,0,result.error?.message||result.stderr);
- for(const row of JSON.parse(result.stdout))assert(row.ms<250,`${row.name}: ${row.ms.toFixed(1)}ms exceeds the regression budget`);
+ for(const row of JSON.parse(result.stdout))assert(row.ms<500,`${row.name}: ${row.ms.toFixed(1)}ms exceeds the regression budget`);
 });

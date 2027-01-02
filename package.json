@@ -1,6 +1,6 @@
 {
   "name": "cite-inator",
-  "version": "0.7.0-preview.1",
+  "version": "0.7.0-preview.2",
   "description": "Portable citations, endnotes, and source inspection",
   "type": "module",
   "license": "MIT",
@@ -87,7 +87,7 @@
     "quality:history": "node scripts/quality.mjs history",
     "build": "node scripts/build.mjs",
     "test": "node --test test/*.test.mjs",
-    "test:browser": "node test/browser.mjs && node test/zotero-browser.mjs && node test/library-browser.mjs && node test/import-composition-browser.mjs && node test/source-dialog-browser.mjs && node test/csl-formatter-browser.mjs",
+    "test:browser": "node test/browser.mjs && node test/zotero-browser.mjs && node test/library-browser.mjs && node test/import-composition-browser.mjs && node test/source-dialog-browser.mjs && node test/csl-formatter-browser.mjs && node test/csl-compiler-browser.mjs",
     "start": "node scripts/serve.mjs",
     "prepack": "npm run build",
     "checkin:check": "node scripts/checkin.mjs --staged",

@@ -1,6 +1,6 @@
 # Optional CSL formatter
 
-This preview exposes a separate document formatter; the existing compiler and reader do not yet select it. Use it for a host-rendered citation preview or to prepare structured output for integration. It formats a whole document together so year letters and bibliography order share one context. No complete citation-manual or host-adoption claim follows from the synthetic tests.
+This preview provides a separate document formatter and an optional compiler/inspector integration. The site selects it explicitly; the default compiler and reader do not load the engine. It formats a whole document together so year letters and bibliography order share one context. No complete citation-manual or host-adoption claim follows from the synthetic tests.
 
 ## Installation
 
@@ -49,6 +49,7 @@ The returned `citation-inator.csl-document.v1` result contains:
 - `citations`: ordered `{items, text, runs}`. Items retain source IDs and normalized numeric time ranges; the processor owns the entire cluster's punctuation and disambiguation.
 - `bibliography`: processor-ordered `{recordId, text, runs}` entries with nonempty text.
 - `omittedRecordIds`: cited/listed IDs with no nonempty bibliography entry, including styles with no bibliography, for example a personal communication omitted by a style. Hosts must not create dangling endnote links for these IDs.
+- `sourcePreviews`: one canonical `{recordId, text, runs}` citation per cited/listed source in the same disambiguation context, without occurrence-specific locators. These identify sources independently of any cluster sorting/collapse.
 - `diagnostics`: custom Cite presentation fields that the standard formatter did not apply. CSL source metadata and title markup are projected through the existing `toCSL` conversion.
 
 A run is `{text, looks, href?}`. `looks` preserves the processor's formatting/part flags; `href` is retained only for credential-free HTTPS destinations. `text` is plain text, not trusted HTML. Use text nodes or escape it. A host must render the formatting flags it supports or disclose unsupported layout; it must not blindly insert text as HTML. Full citation clusters do not carry reliable per-item substring boundaries. Do not split them by guessed punctuation to attach inspector links.
@@ -59,4 +60,20 @@ Cite's adapter stays MIT. The exact engine is `citeprocx@0.6.0`, MIT OR Apache-2
 
 No standard CSL style/locale data is bundled. Upstream's common style/locale files have separate CC BY-SA terms; hosts are responsible for the licenses of the XML they choose. The repository's tiny original synthetic style/locale are MIT tests, not substitutes for APA, Chicago or any publication manual. See the [bounded processor evaluation](https://github.com/randal-cox/cite.inator/blob/codex/more-sources-070/docs/design/processor-0.7.md) for exact upstream test revisions, measured size and remaining compatibility questions.
 
-Pending: compiler/inspector integration for exact clusters and omitted bibliography entries, broader regression checks, adopter verification and final0.7 acceptance. Tags/dialogs continue to share the same source model; choosing the formatter is site configuration, not an author requirement to write JavaScript.
+Pending: broader regression/distribution checks, adopter verification and final0.7 acceptance. Tags/dialogs continue to share the same source model; choosing the formatter is site configuration, not an author requirement to write JavaScript.
+
+## Select it in the compiler
+
+```js
+import {compileCitations, planCitationOccurrences} from 'cite-inator';
+const compiled = compileCitations(articleSource, savedCache, {formatter});
+// compileHTML / compileMarkdown accept the same option.
+```
+
+Choose the XML in site configuration once; authors continue to enter source details and use ordinary tags/dialogs. Passing a formatter takes ownership of style/year/disambiguation: do not combine it with named `citationStyle`, cache-wide `suffixScope`, or legacy `reprintYear` overrides. This integrated path supports resolved records, in-text CSL styles and parenthetical/author-only/suppress-author forms. Narrative, suppress-year and custom labels fail explicitly here; existing non-CSL behavior is retained when no formatter is selected.
+
+The compiler preserves exact whole-cluster text, rather than guessing per-source substring boundaries. Single-source citations open that source. Groups offer visibly named source inspection links beside the exact cluster, so style sorting/collapse does not imply a false correspondence with positional icons. Core and inspector retain italic/bold parts and safe links. Other run formatting flags fail explicitly. Bibliography-level spacing/indentation remains host styling; this integration claims text/basic-emphasis coverage, not complete publication typography for every CSL style.
+
+Styles may omit personal communications or the entire bibliography. The compiler omits those rows and their fragment targets, while retaining source inspection and canonical source previews. Listed occurrence metadata only names actual rendered rows. A structured occurrence can consequently have `endnoteId:null`; `bindTrigger` accepts that intentional absence. Hosts must not manufacture `#null` links or endnote elements. Structured media occurrences carry numeric `time`, and compiled triggers expose the same data in `data-ci-time`; provider playback and URL rewriting remain host work.
+
+The repository demo at `demos/sources/formatted.html` uses only the tiny original example style/locale, so its output demonstrates integration rather than APA/Chicago conformity. The separate raw API retains full runs and note-style support for hosts that render their own layouts.

@@ -98,13 +98,18 @@ const types = new Map([
   [".json", "application/json; charset=utf-8"], [".md", "text/plain; charset=utf-8"], [".txt", "text/plain; charset=utf-8"], [".svg", "image/svg+xml"], [".zip", "application/zip"],
   [".pdf", "application/pdf"], [".docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"], [".odt", "application/vnd.oasis.opendocument.text"]
 ]);
+types.set('.wasm','application/wasm');
 const serverImportLimits=normalizeImportLimits(JSON.parse(process.env.CITATION_IMPORT_LIMITS || '{}'));
 const csp = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
-const files = /^\/(?:dist|docs|site(?:\/(?:assets|examples|import|documents|reference|tools|host))?|demos\/(?:static|dynamic|drop-in|import))\/[\w.-]+\.(html|css|mjs|js|json|md|txt|svg|zip|pdf|docx|odt)$/;
-const directories = /^\/(?:site(?:\/(?:import|host))?|demos\/(?:static|dynamic|drop-in|import))\/?$/;
+const files = /^\/(?:dist|docs|site(?:\/(?:assets|examples|import|documents|reference|tools|host))?|demos\/(?:static|dynamic|drop-in|import|sources))\/[\w.-]+\.(html|css|mjs|js|json|md|txt|svg|zip|pdf|docx|odt|wasm)$/;
+const sourceFixtures = /^\/fixtures\/csl\/(?:synthetic\.csl|en-US\.xml)$/;
+const directories = /^\/(?:site(?:\/(?:import|host))?|demos\/(?:static|dynamic|drop-in|import|sources))\/?$/;
 const server = createServer(async (request, response) => {
   const send = (status, type, content) => {
-    response.writeHead(status, { "Content-Type": type, "Content-Security-Policy": /^\/(?:demos|site)\/import\//.test(request.url) ? csp.replace("connect-src 'self'", "connect-src 'self' https://api.crossref.org https://openlibrary.org; worker-src 'self'") : csp, "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Cache-Control": "no-store" });
+    const policy = /^\/demos\/sources\/formatted\.html(?:\?|$)/.test(request.url)
+      ? csp.replace("script-src 'self'", "script-src 'self' 'wasm-unsafe-eval'")
+      : /^\/(?:demos|site)\/import\//.test(request.url) ? csp.replace("connect-src 'self'", "connect-src 'self' https://api.crossref.org https://openlibrary.org; worker-src 'self'") : csp;
+    response.writeHead(status, { "Content-Type": type, "Content-Security-Policy": policy, "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Cache-Control": "no-store" });
     response.end(content);
   };
   const plain = types.get(".txt");
@@ -160,9 +165,9 @@ const server = createServer(async (request, response) => {
       pathname += "index.html";
     }
     const match = files.exec(pathname);
-    if (!match) return send(404, plain, "Page not found.");
+    if (!match && !sourceFixtures.test(pathname)) return send(404, plain, "Page not found.");
     const file = await readFile(new URL("." + pathname, root));
-    return send(200, types.get("." + match[1]), file);
+    return send(200, match ? types.get("." + match[1]) : "application/xml", file);
   } catch (error) {
     if (error.code === "ENOENT") return send(404, plain, "Page not found. Run npm run build first.");
     console.error(error);
