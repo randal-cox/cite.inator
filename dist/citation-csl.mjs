@@ -1,4 +1,4 @@
-/*! cite-inator CSL v0.7.0-preview.2 | MIT | Engine MIT OR Apache-2.0 | See CSL_PROCESSOR_LICENSES.txt */
+/*! cite-inator CSL v0.7.0 | MIT | Engine MIT OR Apache-2.0 | See CSL_PROCESSOR_LICENSES.txt */
 
 // node_modules/citeprocx/dist/library.js
 var CiteprocError = class extends Error {

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.0 — More sources (candidate)
+
+Publication pending maintainer acceptance. Runtime behavior matches verified preview2; this candidate updates release metadata and generated versioned assets.
+
+- Add personal communication, webpage, video and audio authoring through one source model, portable tags and a reusable staged dialog. Preserve source snapshots and per-occurrence time ranges.
+- Offer the exact permissive optional CSL engine with site-supplied XML and an integrated in-text/basic-emphasis compiler/inspector path. Keep default reader loading/CSP independent; preserve complete cluster text, visible source choices and intentionally omitted bibliography targets.
+- Draft's synthetic library/API compatibility smoke passes in Chromium and WebKit; actual host adoption, source buttons/transactions, optional formatter configuration and embedding remain separate. See the milestone for supported forms, typography limits and exact evidence.
+
 ## 0.7.0-preview.2 — Optional formatted citation displays
 
 - Select the initialized optional formatter in text, HTML, Markdown and structured citation paths. Preserve whole-cluster text/disambiguation and use visible source choices for group inspection.
