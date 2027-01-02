@@ -1,4 +1,4 @@
-/*! cite-inator sources v0.7.0-preview.0 | MIT | See THIRD_PARTY_LICENSES.txt */
+/*! cite-inator sources v0.7.0-preview.1 | MIT | See THIRD_PARTY_LICENSES.txt */
 
 // src/source-types.mjs
 var SOURCE_TYPE_IDS = Object.freeze(["article-journal", "book", "thesis", "article", "dataset", "software", "webpage", "report", "chapter", "legislation", "document", "artwork", "image", "personal_communication", "motion_picture", "song"]);

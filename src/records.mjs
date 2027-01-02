@@ -294,7 +294,7 @@ export function toCSL(record) {
     "original-date": date(record.originalIssued), "container-title": record.containerTitle && cslTitle(record.containerTitle,record.containerTitleParts), publisher: record.publisher || (["motion_picture","song"].includes(record.type)?record.platform:undefined), "publisher-place":record.publisherPlace,
     volume: record.volume, issue: record.issue, page: record.pages || record.articleNumber,
     note: [record.note, record.creatorAttribution && "Creator attribution: " + record.creatorAttribution, ...(record.contributors || []).map(person => person.role + ": " + person.name)].filter(Boolean).join(" · "),
-    medium: record.medium, dimensions: record.dimensions, archive: record.holdingInstitution,
+    medium: record.type==='personal_communication'?undefined:record.medium, dimensions: record.dimensions, archive: record.holdingInstitution,
     archive_location: record.accession, "copyright": record.rightsHolder,
     "issued": record.displayDate ? { literal: record.displayDate } : date(record.issued),
     edition: record.edition, ...(record.releaseVersion && {version:record.releaseVersion}), DOI: id("doi"), ISBN: id("isbn"), PMID: id("pmid"), PMCID: id("pmcid"),

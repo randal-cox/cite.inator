@@ -1,4 +1,4 @@
-/*! cite-inator library v0.7.0-preview.0 | MIT | See THIRD_PARTY_LICENSES.txt */
+/*! cite-inator library v0.7.0-preview.1 | MIT | See THIRD_PARTY_LICENSES.txt */
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -21238,7 +21238,7 @@ function toCSL(record) {
     issue: record.issue,
     page: record.pages || record.articleNumber,
     note: [record.note, record.creatorAttribution && "Creator attribution: " + record.creatorAttribution, ...(record.contributors || []).map((person) => person.role + ": " + person.name)].filter(Boolean).join(" \xB7 "),
-    medium: record.medium,
+    medium: record.type === "personal_communication" ? void 0 : record.medium,
     dimensions: record.dimensions,
     archive: record.holdingInstitution,
     archive_location: record.accession,

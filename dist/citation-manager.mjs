@@ -1,4 +1,4 @@
-/*! cite-inator manager v0.7.0-preview.0 | MIT | See THIRD_PARTY_LICENSES.txt */
+/*! cite-inator manager v0.7.0-preview.1 | MIT | See THIRD_PARTY_LICENSES.txt */
 
 // src/source-types.mjs
 var SOURCE_TYPE_IDS = Object.freeze(["article-journal", "book", "thesis", "article", "dataset", "software", "webpage", "report", "chapter", "legislation", "document", "artwork", "image", "personal_communication", "motion_picture", "song"]);
@@ -318,7 +318,7 @@ function toCSL(record) {
     issue: record.issue,
     page: record.pages || record.articleNumber,
     note: [record.note, record.creatorAttribution && "Creator attribution: " + record.creatorAttribution, ...(record.contributors || []).map((person) => person.role + ": " + person.name)].filter(Boolean).join(" \xB7 "),
-    medium: record.medium,
+    medium: record.type === "personal_communication" ? void 0 : record.medium,
     dimensions: record.dimensions,
     archive: record.holdingInstitution,
     archive_location: record.accession,

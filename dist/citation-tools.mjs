@@ -1,4 +1,4 @@
-/*! cite-inator tools v0.7.0-preview.0 | MIT | See LICENSE */
+/*! cite-inator tools v0.7.0-preview.1 | MIT | See LICENSE */
 /* Bundled dependency notices:
 parse5 7.3.0
 Copyright (c) 2013-2019 Ivan Nikulin (ifaaan@gmail.com, https://github.com/inikulin)
@@ -417,7 +417,7 @@ function toCSL(record) {
     issue: record.issue,
     page: record.pages || record.articleNumber,
     note: [record.note, record.creatorAttribution && "Creator attribution: " + record.creatorAttribution, ...(record.contributors || []).map((person2) => person2.role + ": " + person2.name)].filter(Boolean).join(" \xB7 "),
-    medium: record.medium,
+    medium: record.type === "personal_communication" ? void 0 : record.medium,
     dimensions: record.dimensions,
     archive: record.holdingInstitution,
     archive_location: record.accession,
@@ -10113,7 +10113,7 @@ function partClassNames(prefix, parts) {
 // package.json
 var package_default = {
   name: "cite-inator",
-  version: "0.7.0-preview.0",
+  version: "0.7.0-preview.1",
   description: "Portable citations, endnotes, and source inspection",
   type: "module",
   license: "MIT",
@@ -10156,7 +10156,9 @@ var package_default = {
     "./sources": "./src/source-authoring.mjs",
     "./sources-browser": "./dist/citation-sources.mjs",
     "./source-dialog": "./src/source-dialog.mjs",
-    "./sources.css": "./dist/citation-sources.css"
+    "./sources.css": "./dist/citation-sources.css",
+    "./csl": "./src/csl-formatter.mjs",
+    "./csl-browser": "./dist/citation-csl.mjs"
   },
   bin: {
     "cite-inator": "./scripts/compile.mjs",
@@ -10186,7 +10188,10 @@ var package_default = {
     "dist/citation-library.mjs",
     "scripts/library-workflow-example.mjs",
     "dist/citation-sources.mjs",
-    "dist/citation-sources.css"
+    "dist/citation-sources.css",
+    "dist/citation-csl.mjs",
+    "dist/citeprocx.wasm",
+    "dist/CSL_PROCESSOR_LICENSES.txt"
   ],
   scripts: {
     quality: "node scripts/quality.mjs run quick",
@@ -10195,7 +10200,7 @@ var package_default = {
     "quality:history": "node scripts/quality.mjs history",
     build: "node scripts/build.mjs",
     test: "node --test test/*.test.mjs",
-    "test:browser": "node test/browser.mjs && node test/zotero-browser.mjs && node test/library-browser.mjs && node test/import-composition-browser.mjs",
+    "test:browser": "node test/browser.mjs && node test/zotero-browser.mjs && node test/library-browser.mjs && node test/import-composition-browser.mjs && node test/source-dialog-browser.mjs && node test/csl-formatter-browser.mjs",
     start: "node scripts/serve.mjs",
     prepack: "npm run build",
     "checkin:check": "node scripts/checkin.mjs --staged",
@@ -10208,6 +10213,7 @@ var package_default = {
   },
   devDependencies: {
     "axe-core": "4.14.0",
+    citeprocx: "0.6.0",
     dompurify: "3.5.0",
     esbuild: "0.25.12",
     "playwright-core": "1.65.1"
@@ -10222,6 +10228,14 @@ var package_default = {
     marked: "16.4.2",
     parse5: "7.3.0",
     "pdfjs-dist": "6.5.438"
+  },
+  peerDependencies: {
+    citeprocx: "0.6.0"
+  },
+  peerDependenciesMeta: {
+    citeprocx: {
+      optional: true
+    }
   }
 };
 

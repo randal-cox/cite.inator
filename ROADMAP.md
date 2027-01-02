@@ -136,4 +136,4 @@ Published version and evidence: [0.6.3](docs/milestones/0.6.3.md).
 
 ## 0.7 source authoring
 
-The [0.7 record](docs/milestones/0.7.0.md) tracks the first integratable source/dialog slice and the remaining processor, style/data licensing, host and release gates. Randal authorized a loop, with personal communication first, then webpages and timed media. The [API guide](docs/source-authoring.md) distinguishes implemented metadata/tag/dialog behavior from pending standardized formatting.
+The [0.7 record](docs/milestones/0.7.0.md) tracks the first integratable source/dialog slice and the remaining processor, style/data licensing, host and release gates. Randal authorized a loop, with personal communication first, then webpages and timed media. The [source API guide](docs/source-authoring.md) distinguishes metadata/tag/dialog behavior from the separately verified [optional formatter](docs/csl-formatter.md). Exact-cluster/inspector integration and final milestone/adopter acceptance remain pending.

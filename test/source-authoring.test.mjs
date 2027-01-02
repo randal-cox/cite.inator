@@ -11,7 +11,7 @@ const communication='{cite chat type:communication person:"Example, Mira" date:2
 test('titleless personal communication is a complete source without invented identity',()=>{
  const record=createSourceRecord({type:'communication',person:'Example, Mira',date:'2027-01-01',medium:'conversation'},{recordId:'chat'});
  assert.equal(record.type,'personal_communication');assert.equal(record.state,'resolved');assert.equal(record.title,'');assert.deepEqual(record.identifiers,[]);
- const csl=toCSL(record);assert.equal(csl.type,'personal_communication');assert(!Object.hasOwn(csl,'title'));assert.equal(csl.genre,'conversation');
+ const csl=toCSL(record);assert.equal(csl.type,'personal_communication');assert(!Object.hasOwn(csl,'title'));assert.equal(csl.genre,'conversation');assert(!Object.hasOwn(csl,'medium'));
  const roundTrip=fromCSLJSON(csl,{recordId:'chat'});assert.equal(roundTrip.requiresReview,false);assert.equal(roundTrip.record.title,'');assert.deepEqual(roundTrip.record.authors,record.authors);
  const file=exportBibliography({schema:'citation-inator.cache.v1',records:[record]});assert(!file.diagnostics.some(d=>d.code==='export-incomplete-record'));
 });

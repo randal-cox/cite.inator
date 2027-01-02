@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Original MIT test fixture. This style does not implement a publication manual. -->
+<style xmlns="http://purl.org/net/xbiblio/csl" version="1.0" class="in-text" default-locale="en-US">
+ <info><title>Cite synthetic test style</title><id>https://example.org/styles/cite-synthetic</id><author><name>cite.inator contributors</name></author><updated>2027-01-01T00:00:00+00:00</updated><rights license="https://opensource.org/license/mit">MIT</rights></info>
+ <citation disambiguate-add-year-suffix="true">
+  <layout prefix="(" suffix=")" delimiter="; "><group delimiter=", "><names variable="author director"><name form="short"/><substitute><text variable="title"/></substitute></names><choose><if type="personal_communication"><text value="personal communication"/></if></choose><date variable="issued"><date-part name="year"/></date><text variable="year-suffix"/><text variable="locator"/></group></layout>
+ </citation>
+ <bibliography><sort><key variable="author"/><key variable="title"/></sort><layout><choose><if type="personal_communication"/><else><group delimiter=". "><names variable="author director"><name/></names><text variable="title" font-style="italic"/><date variable="issued"><date-part name="year"/></date><text variable="URL"/></group></else></choose></layout></bibliography>
+</style>

@@ -1,4 +1,4 @@
-/*! cite-inator v0.7.0-preview.0 | MIT | See LICENSE */
+/*! cite-inator v0.7.0-preview.1 | MIT | See LICENSE */
 
 // src/i18n.mjs
 var en = {

@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.7.0-preview.0 — More-source authoring in progress
+## 0.7.0-preview.1 — Optional standard formatter adapter
+
+- Add an optional exact citeprocx0.6.0 peer and separate browser formatter/WASM with its software notices. Style/locale XML is site-supplied; no standard ShareAlike data is bundled.
+- Format whole documents into structured text runs, retaining source IDs/time ranges and processor ordering/disambiguation. Reject conflicting source identities; report custom-reference overrides not applied; identify cited/listed sources omitted from the bibliography.
+- Existing compiler/inspector selection and final0.7 acceptance remain pending. The default reader has no new processor import or WASM policy requirement.
+
+## 0.7.0-preview.0 — Source authoring foundation
 
 - Add typed manual-source data, inline source creation and a reusable native dialog for personal communication, webpage and video/audio. Preserve names, snapshots and per-citation time ranges.
 - Standard formatting and host adoption remain pending; no new complete-style coverage is claimed.

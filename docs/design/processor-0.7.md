@@ -1,6 +1,6 @@
 # Standard formatter evaluation for 0.7
 
-**Practical permissive engine found; adapter integration pending.** Randal requires permissive software dependencies if a usable processor exists. The current best candidate is exact `citeprocx@0.6.0`, whose package includes MIT/Apache-2.0 licensing and third-party notices. No processor has yet been added to Cite's dependency graph or public runtime. The current source-authoring preview is commit `0a9ff7ba47bbc67eef29dbd105605949635af272`; formatting remains a separate stage.
+**Practical permissive engine found; optional adapter implemented, compiler integration pending.** Randal requires permissive software dependencies if a usable processor exists. The current best candidate is exact `citeprocx@0.6.0`, whose package includes MIT/Apache-2.0 licensing and third-party notices. The preview now includes it as an exact optional Node peer and development build dependency, with a separate browser bundle/WASM. No standard XML data is bundled and the normal compiler/reader do not import it. The current source-authoring preview is commit `0a9ff7ba47bbc67eef29dbd105605949635af272`; formatting remains a separate stage.
 
 ## Bounded comparison
 
@@ -28,6 +28,6 @@ The route that preserves the current permissive-only constraint is an optional e
 
 ## Next concrete deliverable
 
-Build and test the optional adapter with caller-supplied XML, structured runs and explicit missing/unsupported-input handling. Keep it out of the default reader bundle, preserve synchronous compilation after optional asynchronous initialization, and test document-wide disambiguation rather than formatting each citation in isolation. Then integrate the supported citation/display path and share an exact preview artifact with Draft. Draft's transaction and embed plans remain its own work; no player implementation is a prerequisite.
+The [optional adapter](../csl-formatter.md) is implemented and locally verified with caller-supplied XML, structured runs and explicit missing/unsupported-input handling. Keep it out of the default reader bundle, preserve synchronous compilation after optional asynchronous initialization, and test document-wide disambiguation rather than formatting each citation in isolation. Then integrate the supported citation/display path and share an exact preview artifact with Draft. Draft's transaction and embed plans remain its own work; no player implementation is a prerequisite.
 
 Raw synthetic scripts, outputs, browser probe, exact input hashes and source revisions are in parent `.inator/evidence/more-sources-070/processors/`. The downloaded dependencies/data remain temporary evaluation inputs; this report does not redistribute them. Node22.24.0/Chromium159 evidence is bounded to these probes and is reused until a relevant change requires another run.

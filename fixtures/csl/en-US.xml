@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Original MIT synthetic locale; not the CSL project's standard locale data. -->
+<locale xmlns="http://purl.org/net/xbiblio/csl" version="1.0" xml:lang="en-US"><terms><term name="and">and</term><term name="et-al">et al.</term><term name="no date">n.d.</term><term name="page" form="short"><single>p.</single><multiple>pp.</multiple></term><term name="timestamp">time</term></terms></locale>

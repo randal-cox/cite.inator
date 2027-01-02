@@ -53,3 +53,5 @@ The initial dialog supports the four new-source families, preserves all visible 
 `demos/sources/` demonstrates both manual tags and the dialog using synthetic data. Its working library is page-local, not a document-storage service. No real private correspondence, videos or manuscripts are included.
 
 `SOURCE_NAME_FIELDS` lists the tag fields containing creator names (`person`, `organization`, `director`, `director-literal`) for host anonymity checks. This is not a complete anonymity detector: titles, descriptions and URLs may also identify people. The dialog restores focus through nested open shadow roots and may be mounted inside or beside one.
+
+The separate [optional CSL formatter](csl-formatter.md) can supply a host-rendered preview from whole-document data. It is not yet selected by the existing compiler/inspector.

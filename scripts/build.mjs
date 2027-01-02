@@ -66,6 +66,13 @@ await build({
   banner:{js:`/*! cite-inator compiler v${version} | MIT | See LICENSE */\n/* Bundled dependency notices:\n${toolsNotices.replaceAll('*/','* /')}\n*/`}
 });
 await build({entryPoints:['src/source-browser.mjs'],bundle:true,format:'esm',target:'es2022',outfile:'dist/citation-sources.mjs',banner:{js:`/*! cite-inator sources v${version} | MIT | See THIRD_PARTY_LICENSES.txt */`}});
+// Optional CSL bundle is separate: the reader/core never import or initialize WASM.
+await build({entryPoints:['src/csl-formatter.mjs'],bundle:true,format:'esm',platform:'browser',target:'es2022',outfile:'dist/citation-csl.mjs',banner:{js:`/*! cite-inator CSL v${version} | MIT | Engine MIT OR Apache-2.0 | See CSL_PROCESSOR_LICENSES.txt */`}});
+await cp('node_modules/citeprocx/dist/citeprocx.wasm','dist/citeprocx.wasm');
+await writeFile('dist/CSL_PROCESSOR_LICENSES.txt',`citeprocx 0.6.0 | https://github.com/eseifert/citeprocx
+Engine: MIT OR Apache-2.0; MIT option text follows.
+
+`+await readFile('node_modules/citeprocx/LICENSE-MIT','utf8')+'\n\nBundled third-party notices:\n'+(await readFile('node_modules/citeprocx/LICENSES-THIRD-PARTY.txt','utf8')).replace(/[ \t]+$/gm,''));
 await build({entryPoints:['src/zotero.mjs'],bundle:true,format:'esm',target:'es2022',outfile:'dist/citation-manager.mjs',banner:{js:`/*! cite-inator manager v${version} | MIT | See THIRD_PARTY_LICENSES.txt */`}});
 // Citation.js name/date omit npm license files; their declared MIT license uses the shared upstream LICENSE.md, identical to core/LICENSE.md.
 const libraryDependencies=[['@citation-js/core','LICENSE.md'],['@citation-js/plugin-bibtex','LICENSE.md'],['@citation-js/plugin-ris','LICENSE.md'],['@citation-js/name','../core/LICENSE.md'],['@citation-js/date','../core/LICENSE.md'],['moo','LICENSE'],['sync-fetch-undici','LICENSE'],['whatwg-mimetype','LICENSE.txt']];
@@ -360,12 +367,12 @@ initializeCitationInspector(element, {...options, cache: result.cache});</code><
 
 const portable = "demos/drop-in/";
 const portableArticleToolsDemo = await writeArticleToolsDemo(portable, cache, './');
-await Promise.all(["citation-sources.css", "citation-sources.mjs", "citation-library.mjs", "citation-manager.mjs", "citation-inspector.mjs", "citation-inspector.css", "citation-tools.mjs", "citation-compiler.mjs", "citation-import.mjs", "citation-import-files.mjs", "citation-pdf.worker.mjs", "THIRD_PARTY_LICENSES.txt", "LICENSE"].map(name => cp(`dist/${name}`, portable + name)));
+await Promise.all(["citation-csl.mjs", "citeprocx.wasm", "CSL_PROCESSOR_LICENSES.txt", "citation-sources.css", "citation-sources.mjs", "citation-library.mjs", "citation-manager.mjs", "citation-inspector.mjs", "citation-inspector.css", "citation-tools.mjs", "citation-compiler.mjs", "citation-import.mjs", "citation-import-files.mjs", "citation-pdf.worker.mjs", "THIRD_PARTY_LICENSES.txt", "LICENSE"].map(name => cp(`dist/${name}`, portable + name)));
 await writeFile(portable + "citations.json", json(article.cache));
 await Promise.all([
   cp("demos/static/reading.txt", portable + "reading.txt"),
   cp("CITATION.cff", portable + "CITATION.cff"),
-  ...["source-authoring.md", "library-maintenance.md", "zotero.md", "authoring.md", "integration.md", "reader-access.md", "media-support.md", "article-tools.md", "citation-styles.md", "import-api.md", "i18n.md", "naming-migration.md", "notation-migration.md"].map(name => cp("docs/" + name, portable + name)),
+  ...["csl-formatter.md", "source-authoring.md", "library-maintenance.md", "zotero.md", "authoring.md", "integration.md", "reader-access.md", "media-support.md", "article-tools.md", "citation-styles.md", "import-api.md", "i18n.md", "naming-migration.md", "notation-migration.md"].map(name => cp("docs/" + name, portable + name)),
   cp("scripts/static-server.mjs", portable + "server.mjs"),
   writeFile(portable + "package.json", json({name:"citation-inator-standalone",private:true,type:"module",version,scripts:{start:"node server.mjs"}})),
   writeFile(portable + "access-preview.mjs", accessDemoModule("./citation-inspector.mjs")),
