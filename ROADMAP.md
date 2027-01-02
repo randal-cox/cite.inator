@@ -25,7 +25,7 @@ Milestone [0.5.0 — Developer learning and live demos](docs/milestones/0.5.0.md
 
 ## 0.7 — More sources: implementation
 
-Randal accepted the survey direction and authorized a dedicated loop. The [0.7 pointer](docs/milestones/0.7.0.md) leads to the authoritative isolated implementation record on `codex/more-sources-070`, based on released0.6.3. The first source/tag/dialog slice is committed, verified and independently reviewed. Optional standard formatting is next; a permissive processor has passed bounded probes, with caller-supplied style/locale data preserving the current dependency constraint. Host adoption and final release acceptance remain separate. Zotero connection stays a later milestone.
+Randal accepted the survey direction and authorized a dedicated loop. The [0.7 pointer](docs/milestones/0.7.0.md) leads to the authoritative isolated implementation record on `codex/more-sources-070`, based on released0.6.3. The source/tag/dialog and supported optional in-text formatter/inspector path are implemented and locally verified in preview2. Caller-supplied standard XML data preserves the permissive software constraint. Host verification and final release acceptance remain separate. Zotero connection stays a later milestone.
 
 ## Proposed next releases
 

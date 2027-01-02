@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Implement and verify the first0.7 source/tag/dialog slice in isolated `codex/more-sources-070` based on released0.6.3. This branch retains the website/experimental runtime; see the current milestone pointer for exact implementation and processor evidence. No final0.7 release is claimed.
+- Implement and verify0.7 source/tag/dialog plus the supported optional formatter/inspector path in isolated `codex/more-sources-070` based on released0.6.3. This branch retains the website/experimental runtime; see the current milestone pointer for exact implementation and evidence. No final0.7 release is claimed.
 
 - Put Zotero and broader source types on the public Milestones list; propose a bounded release sequence for the focus repair, Zotero writing workflow, type-aware source forms and host-owned materials. No library versions or dates are assigned.
 
